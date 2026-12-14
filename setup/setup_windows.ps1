@@ -166,8 +166,31 @@ if (Get-Command git -ErrorAction SilentlyContinue) {
         $neonEnv = Join-Path $neonTempDir ".env.example"
         if (Test-Path $neonEnv) {
             Copy-Item $neonEnv $envPath -Force
+            $envExamplePath = Join-Path $projectRoot ".env.example"
+            Copy-Item $neonEnv $envExamplePath -Force
+
+            # Asegurar que .env.example quede ignorado en .gitignore para no subir credenciales
+            $gitignorePath = Join-Path $projectRoot ".gitignore"
+            if (Test-Path $gitignorePath) {
+                $giLineas = @(Get-Content $gitignorePath -Encoding UTF8 -ErrorAction SilentlyContinue)
+                $giActualizado = @()
+                $tieneIgnore = $false
+                foreach ($l in $giLineas) {
+                    if ($l.Trim() -eq "!.env.example") {
+                        $giActualizado += ".env.example"
+                        $tieneIgnore = $true
+                    } else {
+                        if ($l.Trim() -eq ".env.example") { $tieneIgnore = $true }
+                        $giActualizado += $l
+                    }
+                }
+                if (-not $tieneIgnore) { $giActualizado += ".env.example" }
+                [System.IO.File]::WriteAllText($gitignorePath, (($giActualizado -join [Environment]::NewLine) + [Environment]::NewLine), [System.Text.UTF8Encoding]::new($false))
+                & git rm --cached --ignore-unmatch .env.example *> $null
+            }
+
             $envDesdeNeon = $true
-            Write-Ok ".env sobrescrito con las credenciales de Neon"
+            Write-Ok ".env y .env.example actualizados con las credenciales de Neon (.env.example ignorado en git)"
         } else {
             Write-Warn "El repositorio Neon no contiene .env.example"
         }
