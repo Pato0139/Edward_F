@@ -1,5 +1,5 @@
 :root {
-    --color-primary: #f2a21b;
+    --color-primary: #122f7e;
     --color-secondary: #1d5fa7;
     --color-accent: #f2a21b;
     --color-dark: #000000;
@@ -19,7 +19,7 @@
 }
 
 /* Forcing readability on dark backgrounds */
-.card-glass .text-muted, 
+.card-glass .text-muted,
 #contacto .text-muted,
 .hero-premium .text-muted {
     color: #cbd5e1 !important;
@@ -102,7 +102,12 @@ body {
 }
 
 /* Typography Refinement */
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
     font-family: 'Plus Jakarta Sans', sans-serif;
     font-weight: 800;
     letter-spacing: -0.5px;
@@ -117,12 +122,10 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .navbar-premium.scrolled {
-    background: linear-gradient(
-        180deg,
-        rgba(8, 12, 20, 0.88) 0%,
-        rgba(8, 12, 20, 0.72) 70%,
-        rgba(8, 12, 20, 0.45) 100%
-    );
+    background: linear-gradient(180deg,
+            rgba(8, 12, 20, 0.88) 0%,
+            rgba(8, 12, 20, 0.72) 70%,
+            rgba(8, 12, 20, 0.45) 100%);
     backdrop-filter: blur(18px) saturate(160%);
     -webkit-backdrop-filter: blur(18px) saturate(160%);
     padding: 10px 0;
@@ -218,13 +221,16 @@ h1, h2, h3, h4, h5, h6 {
         margin-right: 0;
         max-width: calc(100% - 54px);
     }
+
     .navbar-premium.scrolled .landing-navbar-brand {
         padding: 3px 10px 3px 4px;
     }
+
     .landing-logo-img,
     .navbar-premium.scrolled .landing-logo-img {
         height: 28px;
     }
+
     .landing-navbar-brand-text {
         font-size: 0.98rem;
     }
@@ -286,10 +292,12 @@ h1, h2, h3, h4, h5, h6 {
         transition: width 0.3s ease;
         margin-top: 2px;
     }
+
     .navbar-premium .navbar-nav .nav-link-premium:hover::after,
     .navbar-premium .navbar-nav .nav-link-premium.active::after {
         width: 100%;
     }
+
     .navbar-premium .navbar-nav .nav-link-premium:hover,
     .navbar-premium .navbar-nav .nav-link-premium.active {
         background: transparent;
@@ -361,7 +369,7 @@ h1, h2, h3, h4, h5, h6 {
     left: 0;
     right: 0;
     height: 150px;
-    background: linear-gradient(to bottom, rgba(0,0,0,0.9), transparent);
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.9), transparent);
     z-index: 1;
 }
 
@@ -386,14 +394,14 @@ h1, h2, h3, h4, h5, h6 {
     background: linear-gradient(135deg, #fff 30%, #f2a21b 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
-    filter: drop-shadow(0 10px 20px rgba(0,0,0,0.5));
+    filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.5));
     position: relative;
     z-index: 2;
 }
 
 .hero-subtitle-premium {
     color: #e2e8f0 !important;
-    text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
     position: relative;
     z-index: 2;
 }
@@ -495,10 +503,21 @@ h1, h2, h3, h4, h5, h6 {
     border-bottom: 1px solid var(--color-border);
 }
 
-.bg-white-10 { background: rgba(255, 255, 255, 0.1) !important; }
-.bg-white-5 { background: rgba(255, 255, 255, 0.05) !important; }
-.bg-black-30 { background: rgba(0, 0, 0, 0.3) !important; }
-.backdrop-blur { backdrop-filter: blur(10px); }
+.bg-white-10 {
+    background: rgba(255, 255, 255, 0.1) !important;
+}
+
+.bg-white-5 {
+    background: rgba(255, 255, 255, 0.05) !important;
+}
+
+.bg-black-30 {
+    background: rgba(0, 0, 0, 0.3) !important;
+}
+
+.backdrop-blur {
+    backdrop-filter: blur(10px);
+}
 
 .hero-glow-sphere {
     position: absolute;
@@ -523,7 +542,9 @@ h1, h2, h3, h4, h5, h6 {
     border-radius: 50%;
 }
 
-.hover-white:hover { color: #fff !important; }
+.hover-white:hover {
+    color: #fff !important;
+}
 
 @media (max-width: 991px) {
     .hero-title-premium {
@@ -634,9 +655,17 @@ h1, h2, h3, h4, h5, h6 {
 
 /* Floating Animation */
 @keyframes float {
-    0% { transform: translateY(0px); }
-    50% { transform: translateY(-20px); }
-    100% { transform: translateY(0px); }
+    0% {
+        transform: translateY(0px);
+    }
+
+    50% {
+        transform: translateY(-20px);
+    }
+
+    100% {
+        transform: translateY(0px);
+    }
 }
 
 .float-anim {
