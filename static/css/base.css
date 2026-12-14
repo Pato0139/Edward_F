@@ -1,7 +1,7 @@
 /* Variables CSS base (no theme-specific) */
 :root {
   /* Colores base por defecto para que el tema no quede sin variables antes de JS */
-  --color-bg: #0149ff;
+  --color-bg: #0b0d12;
   --color-surface: #12151c;
   --color-primary: #2563eb;
   --color-accent: #f59e0b;
