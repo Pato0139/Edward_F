@@ -1,0 +1,77 @@
+{% for p in proveedores %}
+<tr class="u-inline-e91738c112">
+    <td class="py-3 px-4">
+        <div class="d-flex align-items-center gap-3">
+            <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold proveedor-avatar-icon">
+                <i class="bi bi-buildings fs-5"></i>
+            </div>
+            <div>
+                <div class="fw-bold text-white fs-6">{{ p.nombre_empresa }}</div>
+                {% if p.descripcion %}
+                <div class="text-muted small text-truncate" style="max-width: 260px;" title="{{ p.descripcion }}">{{ p.descripcion }}</div>
+                {% endif %}
+            </div>
+        </div>
+    </td>
+    <td class="py-3 px-4">
+        <span class="proveedor-nit-badge">{{ p.nit }}</span>
+    </td>
+    <td class="py-3 px-4">
+        <div class="fw-medium text-white">{{ p.contacto_nombre|default:p.nombre_empresa }}</div>
+        {% if p.correo %}
+        <div class="text-muted small"><i class="bi bi-envelope me-1"></i>{{ p.correo }}</div>
+        {% else %}
+        <div class="text-muted small italic">Sin correo registrado</div>
+        {% endif %}
+    </td>
+    <td class="py-3 px-4">
+        <div class="text-white"><i class="bi bi-telephone me-1 text-muted"></i>{{ p.telefono|default:"Sin teléfono" }}</div>
+        {% if p.ciudad %}
+        <div class="text-muted small"><i class="bi bi-geo-alt me-1"></i>{{ p.ciudad }}</div>
+        {% endif %}
+    </td>
+    <td class="py-3 px-4 text-center">
+        {% if p.activo %}
+        <span class="badge bg-success-subtle text-success px-3 py-2">Activo</span>
+        {% else %}
+        <span class="badge bg-danger-subtle text-danger px-3 py-2">Inactivo</span>
+        {% endif %}
+    </td>
+    <td class="py-3 px-4 text-center">
+        <div class="d-flex justify-content-center align-items-center gap-2">
+            <!-- Ver Perfil / Catálogo -->
+            <a href="{% url 'compras:perfil_proveedor' p.codigo_proveedor %}"
+               class="btn-action btn-action--view"
+               title="Ver perfil y catálogo" aria-label="Ver perfil y catálogo">
+                <i class="bi bi-eye" aria-hidden="true"></i>
+            </a>
+            <!-- Gestionar el catálogo ofrecido -->
+            <a href="{% url 'compras:crear_compra' %}?proveedor={{ p.codigo_proveedor }}"
+               class="btn btn-sm btn-outline-warning rounded-pill px-3"
+               title="Gestionar catálogo ofrecido">
+                <i class="bi bi-box-arrow-in-down"></i>
+            </a>
+            <!-- Toggle Estado Habilitar/Inhabilitar -->
+            <form method="post" action="{% url 'compras:cambiar_estado_proveedor' p.codigo_proveedor %}" class="d-inline">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button type="submit"
+                        class="btn-action {% if p.activo %}btn-action--success{% else %}btn-action--danger{% endif %}"
+                        title="{% if p.activo %}Inhabilitar proveedor{% else %}Habilitar proveedor{% endif %}"
+                        aria-label="{% if p.activo %}Inhabilitar proveedor{% else %}Habilitar proveedor{% endif %}">
+                    <i class="bi {% if p.activo %}bi-check-circle-fill{% else %}bi-x-circle-fill{% endif %}"></i>
+                </button>
+            </form>
+        </div>
+    </td>
+</tr>
+{% empty %}
+<tr>
+    <td colspan="6" class="text-center py-5">
+        <div class="py-5">
+            <i class="bi bi-buildings text-muted fs-1 mb-3 d-block"></i>
+            <p class="text-muted fw-medium mb-0">No se encontraron proveedores registrados con los filtros aplicados</p>
+        </div>
+    </td>
+</tr>
+{% endfor %}

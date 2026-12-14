@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Unidades de Medida - ConstruTrans{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/catalogo/lista.css' %}?v=1.8">
+<link rel="stylesheet" href="{% static 'css/catalogo/theme.css' %}?v=1.0">
+{% endblock %}
+
+{% block content %}
+<div class="inventory-materials-page">
+    <div class="inventory-page d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4 gap-3 standard-page-header"
+        data-aos="fade-down">
+        <div>
+            <h2 class="fw-bold mb-0 u-inline-6e24079678">
+                <i class="bi bi-rulers text-accent me-2"></i>Unidades de Medida
+            </h2>
+            <div class="d-flex align-items-center gap-2 mt-1">
+                <p class="text-muted small mb-0">Gestión de unidades estándar para materiales</p>
+                <span class="badge rounded-pill px-3 u-inline-b2204c9e00">{{ unidades|length }} unidades</span>
+            </div>
+        </div>
+
+        <a href="{% url 'catalogo:crear_unidad_medida' %}"
+            class="btn btn-premium btn-premium-gold btn-main-action align-self-md-center text-uppercase"
+            aria-label="Nueva unidad de medida" data-tooltip="Nueva unidad de medida" title="Nueva unidad de medida">
+            <i class="bi bi-plus-lg me-1"></i> NUEVA UNIDAD DE MEDIDA
+        </a>
+    </div>
+
+    <!-- Contenedor integrado: filtros + tabla en la misma tarjeta -->
+    <div class="inventory-page table-container inventory-materials-container rounded-4 overflow-hidden shadow-sm"
+        data-aos="fade-up">
+
+        <!-- Barra de filtros DENTRO del contenedor de la tabla -->
+        <div class="materiales-filter-bar">
+            {% include "partials/filter_bar.html" with filter_fields=filter_fields form_data_ajax=True tbody_id="unidades-tbody" %}
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 no-datatable u-inline-3e7cad1772">
+                <thead>
+                    <tr class="u-inline-0d59a3f53c">
+                        <th class="py-3 px-4 text-center text-muted small text-uppercase fw-bold u-inline-9c77c1e711">Código
+                        </th>
+                        <th class="py-3 px-4 text-muted small text-uppercase fw-bold u-inline-2ecb5783f5">Unidad</th>
+                        <th class="py-3 px-4 text-center text-muted small text-uppercase fw-bold u-inline-c8421d9914">
+                            Abreviatura</th>
+                        <th class="py-3 px-4 text-center text-muted small text-uppercase fw-bold u-inline-c341e3a2e2">Estado
+                        </th>
+                        <th class="py-3 px-4 text-center text-muted small text-uppercase fw-bold u-inline-e1986338af">
+                            Materiales</th>
+                        <th class="py-3 px-4 text-center text-muted small text-uppercase fw-bold u-inline-e1986338af">
+                            Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="unidades-tbody">
+                    {% include "catalogo/_unidades_body.html" %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    .text-accent {
+        color: var(--color-accent) !important;
+    }
+
+    .btn-table-action {
+        background: var(--item-bg) !important;
+        border: 1px solid var(--color-border) !important;
+        min-width: 38px;
+        transition: all 0.2s ease;
+    }
+
+    .btn-table-action--edit {
+        color: var(--color-primary) !important;
+    }
+
+    .btn-table-action--edit:hover {
+        background: var(--item-bg-hover) !important;
+        border-color: var(--color-primary) !important;
+        color: var(--color-primary) !important;
+    }
+
+    .btn-table-action--delete {
+        color: var(--color-danger) !important;
+    }
+
+    .btn-table-action--delete:hover {
+        background: rgba(239, 68, 68, 0.12) !important;
+        border-color: var(--color-danger) !important;
+        color: var(--color-danger) !important;
+    }
+
+    .btn-premium:hover {
+        opacity: 0.9;
+        transform: scale(1.05);
+        transition: all 0.3s ease;
+    }
+</style>
+{% endblock %}

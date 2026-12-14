@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+
+{% block title %}Conductores - ConstruTrans{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4 gap-3">
+    <div>
+        <h2 class="fw-bold mb-1 text-main"><i class="bi bi-people-fill text-accent me-2"></i>Gestión de Conductores</h2>
+        <p class="text-muted mb-0">Control de personal logístico, asignación de vehículos y estados operativos</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'usuarios:lista_conductores' %}" class="btn btn-outline-secondary rounded-pill px-3 py-2">
+            <i class="bi bi-arrow-clockwise me-1"></i> Refrescar
+        </a>
+        <a href="{% url 'usuarios:crear_conductor' %}" class="btn btn-warning rounded-pill px-4 py-2 fw-bold text-dark shadow-sm">
+            <i class="bi bi-person-plus-fill me-1"></i> Registrar Conductor
+        </a>
+    </div>
+</div>
+
+<!-- Filtros estándar de búsqueda -->
+<!-- Tabla de Conductores -->
+<div class="table-container conductores-table-card p-0 rounded-4 shadow-sm" style="border: 1px solid var(--color-border);">
+    <div class="card bg-surface border-0 shadow-sm p-3 mb-4 filter-bar-card standard-filter-bar" data-aos="fade-down">
+        <form method="GET" action="{% url 'usuarios:lista_conductores' %}" class="w-100 standard-filter-form">
+            <div class="standard-filter-layout">
+                <div class="standard-filter-label">
+                    <span class="text-muted small fw-bold"><i class="bi bi-funnel"></i> FILTROS:</span>
+                </div>
+                <div class="standard-filter-search">
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text" name="q" class="form-control form-control-sm bg-surface text-main filter-input"
+                               placeholder="Buscar nombre, cédula o email..." value="{{ query }}">
+                    </div>
+                </div>
+                <div class="standard-filter-field" style="flex: 1 1 120px; min-width: 110px;">
+                    <input type="text" name="licencia" class="form-control form-control-sm bg-surface text-main filter-input"
+                           placeholder="Licencia..." value="{{ licencia }}">
+                </div>
+                <div class="standard-filter-field" style="flex: 1 1 140px; min-width: 120px;">
+                    <select name="categoria" class="form-select form-select-sm bg-surface text-main filter-select">
+                        <option value="">Categoría (Todas)</option>
+                        <option value="B1" {% if categoria == 'B1' %}selected{% endif %}>B1</option>
+                        <option value="B2" {% if categoria == 'B2' %}selected{% endif %}>B2</option>
+                        <option value="B3" {% if categoria == 'B3' %}selected{% endif %}>B3</option>
+                        <option value="C1" {% if categoria == 'C1' %}selected{% endif %}>C1</option>
+                        <option value="C2" {% if categoria == 'C2' %}selected{% endif %}>C2</option>
+                        <option value="C3" {% if categoria == 'C3' %}selected{% endif %}>C3</option>
+                    </select>
+                </div>
+                <div class="standard-filter-field" style="flex: 1 1 140px; min-width: 120px;">
+                    <select name="estado" class="form-select form-select-sm bg-surface text-main filter-select">
+                        <option value="">Estado (Todos)</option>
+                        <option value="activo" {% if estado == 'activo' %}selected{% endif %}>Activo</option>
+                        <option value="inactivo" {% if estado == 'inactivo' %}selected{% endif %}>Inactivo</option>
+                    </select>
+                </div>
+                <div class="standard-filter-field" style="flex: 1 1 120px; min-width: 110px;">
+                    <input type="text" name="vehiculo" class="form-control form-control-sm bg-surface text-main filter-input"
+                           placeholder="Placa..." value="{{ vehiculo }}">
+                </div>
+                <div class="standard-filter-actions">
+                    <button class="btn btn-sm btn-primary px-3 fw-bold" type="submit" title="Filtrar">
+                        <i class="bi bi-search me-1"></i>Filtrar
+                    </button>
+                    <a href="{% url 'usuarios:lista_conductores' %}" class="btn btn-sm btn-outline-secondary filter-clear-btn" title="Limpiar" aria-label="Limpiar">
+                        <i class="bi bi-x-circle fs-5"></i>
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="conductores-scroll">
+        <table class="table table-hover align-middle mb-0 conductores-table no-datatable">
+            <thead>
+                <tr class="text-muted small text-uppercase" style="border-bottom: 1px solid var(--color-border); background: var(--item-bg);">
+                    <th class="py-3 px-3 col-conductor">Conductor</th>
+                    <th class="py-3 px-3 col-contacto">Contacto</th>
+                    <th class="py-3 px-3 col-licencia">Licencia</th>
+                    <th class="py-3 px-3 col-vehiculo">Vehículo</th>
+                    <th class="py-3 px-3 col-envios">Envíos</th>
+                    <th class="py-3 px-3 col-estado">Estado</th>
+                    <th class="py-3 px-3 col-acciones">Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="conductores-tbody">
+                {% include "usuarios/_conductores_body.html" %}
+            </tbody>
+        </table>
+    </div>
+    {% include "partials/ajax_pagination.html" with page_obj=conductores tbody_id="conductores-tbody" %}
+</div>
+
+<style>
+.text-main {
+    color: var(--color-text) !important;
+}
+.text-accent {
+    color: var(--color-accent, #ffd600) !important;
+}
+.hover-accent:hover {
+    color: var(--color-accent) !important;
+}
+.conductores-table-card {
+    overflow: hidden;
+}
+.conductores-scroll {
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: visible;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(245, 158, 11, 0.45) transparent;
+}
+.conductores-scroll::-webkit-scrollbar {
+    height: 6px;
+    width: 0;
+}
+.conductores-scroll::-webkit-scrollbar-thumb {
+    background: rgba(245, 158, 11, 0.45);
+    border-radius: 999px;
+}
+.conductores-table {
+    width: 100% !important;
+    min-width: 920px;
+    table-layout: fixed;
+}
+.conductores-table tbody td {
+    padding: 0.9rem 0.75rem !important;
+    vertical-align: middle;
+}
+.conductores-table .col-conductor { width: 25%; text-align: left !important; }
+.conductores-table .col-contacto { width: 13%; text-align: left !important; }
+.conductores-table .col-licencia { width: 14%; text-align: center !important; }
+.conductores-table .col-estado { width: 9%; text-align: center !important; }
+.conductores-table .col-vehiculo { width: 12%; text-align: center !important; }
+.conductores-table .col-envios { width: 11%; text-align: center !important; }
+.conductores-table .col-acciones { width: 16%; text-align: center !important; }
+
+.conductor-identity {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+}
+.conductor-meta {
+    min-width: 0;
+    flex: 1 1 auto;
+}
+.conductor-name {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.conductor-email {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.78rem;
+    color: var(--color-text-muted, #94a3b8);
+    min-width: 0;
+}
+.conductor-email span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.conductor-licencia-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+}
+.conductor-actions-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    gap: 0.3rem;
+}
+</style>
+
+{% endblock %}

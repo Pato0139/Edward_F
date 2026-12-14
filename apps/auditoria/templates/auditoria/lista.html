@@ -1,0 +1,405 @@
+{% extends "base.html" %}
+
+{% block title %}Historial de Actividades{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Contenedor y tabla ocupando el 100% permanente para evitar huecos en zoom */
+    .table-responsive,
+    .dataTables_wrapper,
+    #tabla-historial {
+        width: 100% !important;
+        margin: 0 !important;
+    }
+
+    #tabla-historial {
+        table-layout: fixed;
+        min-width: 560px;
+    }
+
+    #tabla-historial th,
+    #tabla-historial td {
+        vertical-align: middle;
+        padding: 0.9rem 0.75rem;
+    }
+
+    /* Separar sutilmente la primera y última columna de los bordes de la tarjeta */
+    #tabla-historial th:first-child,
+    #tabla-historial td:first-child {
+        padding-left: 1.25rem !important;
+    }
+
+    #tabla-historial th:last-child,
+    #tabla-historial td:last-child {
+        padding-right: 1.25rem !important;
+    }
+
+    #tabla-historial .col-id {
+        width: 10%;
+    }
+
+    #tabla-historial .col-usuario {
+        width: 28%;
+    }
+
+    #tabla-historial .col-modulo {
+        width: 20%;
+        text-align: center;
+    }
+
+    #tabla-historial .col-fecha {
+        width: 20%;
+        text-align: center;
+        white-space: nowrap !important;
+    }
+
+    #tabla-historial .col-accion {
+        width: 22%;
+        text-align: center;
+        white-space: nowrap !important;
+    }
+
+    .auditoria-datetime-stack {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        line-height: 1.15;
+        font-variant-numeric: tabular-nums;
+        min-width: 5.2rem;
+    }
+
+    .auditoria-time {
+        font-size: 0.96rem;
+        font-weight: 700;
+        color: var(--color-text, #f8fafc);
+        letter-spacing: 0.02em;
+    }
+
+    .auditoria-date {
+        font-size: 0.78rem;
+        font-weight: 500;
+        color: var(--color-text-muted, #94a3b8);
+        margin-top: 2px;
+    }
+
+    [data-theme="light"] .auditoria-time {
+        color: #0f172a !important;
+    }
+
+    [data-theme="light"] .auditoria-date {
+        color: #64748b !important;
+    }
+
+    .auditoria-user {
+        display: grid;
+        gap: 0.15rem;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .auditoria-user small {
+        color: var(--color-muted);
+    }
+
+    .auditoria-desc-text {
+        font-size: 0.88rem;
+        line-height: 1.45;
+        color: var(--color-text, #f1f5f9);
+        font-weight: 500;
+    }
+
+    .auditoria-fecha-text {
+        font-size: 0.8rem;
+        color: var(--color-text-muted, #94a3b8);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .auditoria-modulo-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.22rem 0.65rem;
+        border-radius: 999px;
+        font-size: 0.76rem;
+        font-weight: 700;
+        background: rgba(148, 163, 184, 0.14);
+        color: var(--color-text, #e2e8f0);
+        border: 1px solid rgba(148, 163, 184, 0.24);
+    }
+
+    /* Contenedores adaptados al tema activo (Claro / Oscuro / Accesibilidad) */
+    .filter-card-container,
+    .auditoria-table-card {
+        background: var(--card-bg, #111827) !important;
+        border: 1px solid var(--color-border, rgba(255, 255, 255, 0.14)) !important;
+        border-radius: 14px !important;
+        overflow: hidden;
+    }
+
+    .filter-card-container .form-control,
+    .filter-card-container .form-select {
+        border: 1px solid var(--color-border, rgba(255, 255, 255, 0.16)) !important;
+        background-color: var(--color-surface, #1f2937) !important;
+        color: var(--color-text, #f3f4f6) !important;
+    }
+
+    .filter-card-container .form-control:focus,
+    .filter-card-container .form-select:focus {
+        border-color: #3b82f6 !important;
+        box-shadow: 0 0 0 0.2rem rgba(59, 130, 246, 0.25) !important;
+    }
+
+    .auditoria-filter-btn {
+        white-space: nowrap !important;
+        min-width: 105px !important;
+    }
+
+    .auditoria-table-full {
+        width: 100% !important;
+    }
+
+    /* Separación adecuada entre la barra de controles (Mostrar 10 / Buscar) y la cabecera de la tabla */
+    .dt-controls-header {
+        margin-bottom: 0 !important;
+        border-bottom: 1px solid var(--color-border, rgba(255, 255, 255, 0.08));
+    }
+
+    .dt-controls-footer {
+        margin-top: 0 !important;
+        border-top: 1px solid var(--color-border, rgba(255, 255, 255, 0.08));
+    }
+
+    .dataTables_wrapper .dataTables_length,
+    .dataTables_wrapper .dataTables_filter {
+        display: flex;
+        align-items: center;
+        margin: 0;
+    }
+
+    .dataTables_wrapper .dataTables_length label,
+    .dataTables_wrapper .dataTables_filter label,
+    .dataTables_wrapper .dataTables_info {
+        display: inline-flex;
+        align-items: center;
+        margin-bottom: 0;
+        font-weight: 500;
+        color: var(--color-text-muted, rgba(255, 255, 255, 0.75)) !important;
+    }
+
+    .dataTables_wrapper .dataTables_length select {
+        background-color: var(--color-surface, #1f2937) !important;
+        color: var(--color-text, #f3f4f6) !important;
+        border: 1px solid var(--color-border, rgba(255, 255, 255, 0.18)) !important;
+        border-radius: 8px;
+        padding: 0.35rem 0.75rem;
+        margin: 0 0.5rem;
+    }
+
+    .dataTables_wrapper .dataTables_filter input {
+        background-color: var(--color-surface, #1f2937) !important;
+        color: var(--color-text, #f3f4f6) !important;
+        border: 1px solid var(--color-border, rgba(255, 255, 255, 0.18)) !important;
+        border-radius: 8px;
+        padding: 0.35rem 0.75rem;
+        margin-left: 0.5rem;
+    }
+
+    /* Ajustes explícitos para Modo Claro */
+    [data-theme="light"] .filter-card-container,
+    [data-theme="light"] .auditoria-table-card {
+        background: #ffffff !important;
+        border-color: #e2e8f0 !important;
+        box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05) !important;
+    }
+
+    [data-theme="light"] #tabla-historial,
+    [data-theme="light"] #tabla-historial tbody,
+    [data-theme="light"] #tabla-historial tbody tr,
+    [data-theme="light"] #tabla-historial tbody td {
+        background-color: #ffffff !important;
+        color: #1e293b !important;
+        border-bottom-color: #e2e8f0 !important;
+    }
+
+    [data-theme="light"] #tabla-historial tbody tr:hover td {
+        background-color: #f8fafc !important;
+    }
+
+    [data-theme="light"] .auditoria-desc-text {
+        color: #0f172a !important;
+    }
+
+    [data-theme="light"] .auditoria-fecha-text {
+        color: #475569 !important;
+    }
+
+    [data-theme="light"] .auditoria-modulo-pill {
+        background: #f1f5f9 !important;
+        color: #334155 !important;
+        border-color: #cbd5e1 !important;
+    }
+
+    [data-theme="light"] .filter-card-container .form-control,
+    [data-theme="light"] .filter-card-container .form-select,
+    [data-theme="light"] .dataTables_wrapper .dataTables_length select,
+    [data-theme="light"] .dataTables_wrapper .dataTables_filter input {
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+        border-color: #cbd5e1 !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="text-white"><i class="bi bi-clock-history text-accent me-2"></i>Auditoría de acciones</h2>
+            <p class="text-muted">Consulta de la bitácora del sistema: responsable, descripción, módulo, acción y fecha.
+            </p>
+        </div>
+    </div>
+
+    <!-- Filtros bien definidos -->
+    <!-- Tabla de Registros -->
+    <div class="card auditoria-table-card shadow-sm">
+        <div class="card-body p-0">
+            <div class="card shadow-sm mb-4 filter-card-container filter-bar-card" data-aos="fade-down">
+                <form id="filter-form" method="get" class="standard-filter-form row g-3 align-items-end">
+                    <div class="col-12 col-sm-6 col-md-4 col-xl" style="min-width: 150px;">
+                        <label class="form-label small text-white-50 fw-bold mb-1">
+                            <i class="bi bi-person me-1 text-accent"></i>Usuario
+                        </label>
+                        <input type="text" name="usuario" value="{{ usuario_actual }}"
+                            class="form-control form-control-sm filter-input" placeholder="Nombre de usuario o correo">
+                    </div>
+                    <div class="col-12 col-sm-6 col-md-4 col-xl" style="min-width: 150px;">
+                        <label class="form-label small text-white-50 fw-bold mb-1">
+                            <i class="bi bi-folder2-open me-1 text-accent"></i>Módulo
+                        </label>
+                        <select name="modulo" class="form-select form-select-sm filter-select">
+                            <option value="">Todos los módulos</option>
+                            {% for mod in modulos %}
+                            <option value="{{ mod }}" {% if modulo_actual == mod %}selected{% endif %}>{{ mod|capfirst }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-12 col-sm-6 col-md-4 col-xl" style="min-width: 150px;">
+                        <label class="form-label small text-white-50 fw-bold mb-1">
+                            <i class="bi bi-lightning-charge me-1 text-accent"></i>Acción
+                        </label>
+                        <select name="accion" class="form-select form-select-sm filter-select">
+                            <option value="">Todas las acciones</option>
+                            {% for valor, etiqueta in acciones %}
+                            <option value="{{ valor }}" {% if accion_actual == valor %}selected{% endif %}>{{ etiqueta }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-12 col-sm-6 col-md-3 col-xl" style="min-width: 140px;">
+                        <label class="form-label small text-white-50 fw-bold mb-1">
+                            <i class="bi bi-calendar-event me-1 text-accent"></i>Fecha Inicio
+                        </label>
+                        <input type="date" name="fecha_inicio" value="{{ fecha_inicio_actual }}"
+                            class="form-control form-control-sm filter-input">
+                    </div>
+                    <div class="col-12 col-sm-6 col-md-3 col-xl" style="min-width: 140px;">
+                        <label class="form-label small text-white-50 fw-bold mb-1">
+                            <i class="bi bi-calendar-check me-1 text-accent"></i>Fecha Fin
+                        </label>
+                        <input type="date" name="fecha_fin" value="{{ fecha_fin_actual }}"
+                            class="form-control form-control-sm filter-input">
+                    </div>
+                    <div class="col-12 col-sm-12 col-md-6 col-xl-auto d-flex gap-2 align-items-end pt-1">
+                        <button type="submit"
+                            class="btn btn-sm btn-primary px-3 py-2 fw-bold shadow-sm d-inline-flex align-items-center justify-content-center text-nowrap auditoria-filter-btn"
+                            aria-label="Filtrar"
+                            title="Aplicar filtros">
+                            <i class="bi bi-funnel-fill me-1"></i>Filtrar
+                        </button>
+                        <a href="{% url 'auditoria:lista_historial' %}"
+                            class="btn btn-sm btn-outline-secondary px-3 py-2 fw-bold d-inline-flex align-items-center justify-content-center text-nowrap auditoria-filter-btn"
+                            title="Limpiar filtros">
+                            <i class="bi bi-arrow-counterclockwise me-1"></i>Limpiar
+                        </a>
+                    </div>
+                </form>
+            </div>
+
+            <div class="table-responsive w-100">
+                <table class="table table-hover mb-0 w-100 no-datatable auditoria-table-full" id="tabla-historial">
+                    <thead>
+                        <tr>
+                            <th class="text-nowrap col-id">ID</th>
+                            <th class="text-nowrap col-usuario">Usuario</th>
+                            <th class="text-nowrap text-center col-modulo">Módulo</th>
+                            <th class="text-nowrap text-center col-fecha">Fecha y Hora</th>
+                            <th class="text-nowrap text-center col-accion">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historial-tbody">
+                        {% include "auditoria/_lista_body.html" %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).ready(function () {
+        var table = $('#tabla-historial').DataTable({
+            "processing": true,
+            "serverSide": true,
+            "autoWidth": false,
+            "ajax": {
+                "url": "{% url 'auditoria:lista_historial' %}",
+                "data": function (d) {
+                    d.format = 'json';
+                    d.usuario = $('input[name="usuario"]').val();
+                    d.accion = $('select[name="accion"]').val();
+                    d.modulo = $('select[name="modulo"]').val();
+                    d.fecha_inicio = $('input[name="fecha_inicio"]').val();
+                    d.fecha_fin = $('input[name="fecha_fin"]').val();
+                }
+            },
+            "order": [[3, "desc"]], // Ordenar por fecha y hora descendente (columna 3)
+            "columns": [
+                { "orderable": true, "className": "text-nowrap align-middle col-id" },                         // 0: ID
+                { "orderable": true, "className": "align-middle col-usuario" },                                // 1: Usuario
+                { "orderable": true, "className": "text-nowrap text-center align-middle col-modulo" },         // 2: Módulo
+                { "orderable": true, "className": "text-nowrap text-center align-middle col-fecha" },          // 3: Fecha y Hora
+                { "orderable": true, "className": "text-nowrap text-center align-middle col-accion" }          // 4: Acción
+            ],
+            "pageLength": 10,
+            "lengthMenu": [10, 25, 50, 100],
+            "language": {
+                "processing": '<div class="spinner-border text-primary" role="status"><span class="visually-hidden">Cargando...</span></div>',
+                "search": "Buscar en la auditoría:",
+                "lengthMenu": "Mostrar _MENU_ registros",
+                "zeroRecords": "No se encontraron registros de actividad.",
+                "info": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_",
+                "infoEmpty": "No hay registros disponibles",
+                "infoFiltered": "(filtrado de _MAX_ registros totales)",
+                "paginate": {
+                    "first": "Primero",
+                    "last": "Último",
+                    "next": "Siguiente",
+                    "previous": "Anterior"
+                }
+            },
+            "dom": '<"dt-controls-header d-flex justify-content-between align-items-center flex-wrap gap-3 pt-3 pb-3 px-3"lf>r<"dt-table-scroll"t><"dt-controls-footer d-flex justify-content-between align-items-center flex-wrap gap-3 pt-3 pb-3 px-3"ip>'
+        });
+
+        // Enviar filtros sin recargar la página entera
+        $('#filter-form').on('submit', function (e) {
+            e.preventDefault();
+            table.draw();
+        });
+    });
+</script>
+{% endblock %}

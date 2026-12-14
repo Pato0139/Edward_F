@@ -1,0 +1,313 @@
+
+{% extends "base.html" %}
+{% load static %}
+{% load currency_tags %}
+{% load l10n %}
+
+{% block title %}
+    {% if action == 'crear' %}Solicitar Pedido{% else %}Editar Pedido{% endif %} - Constru-trans
+{% endblock %}
+
+{% block header_title %}
+    {% if action == 'crear' %}Nueva Solicitud de Servicio{% else %}Modificar Solicitud #CT-{{ orden.id }}{% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">
+<link rel="stylesheet" href="{% static 'css/clientes/form.css' %}?v=2.5">
+{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="table-container p-4 p-md-5 border-0 shadow-lg pedido-form-card">
+            <div class="text-center mb-5">
+                <div class="bg-accent rounded-circle p-3 d-inline-flex align-items-center justify-content-center mb-3 shadow pedido-icon-circle">
+                    <i class="bi {% if action == 'crear' %}bi-cart-plus{% else %}bi-pencil-square{% endif %} text-dark fs-2"></i>
+                </div>
+                <h3 class="fw-900 text-white mb-2">
+                    {% if action == 'crear' %}Detalles del Pedido{% else %}Editar Detalles del Pedido{% endif %}
+                </h3>
+                <p class="text-muted small text-uppercase fw-700 pedido-subtitle">
+                    {% if action == 'crear' %}Nueva Solicitud de Suministro{% else %}Modificación de pedido #CT-{{ orden.id }}{% endif %}
+                </p>
+            </div>
+
+            {% if error %}
+                <div class="alert alert-danger rounded-4 px-4 mb-4 border-0 shadow-sm animate__animated animate__shakeX pedido-alert-error">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i> {{ error }}
+                </div>
+            {% endif %}
+
+            <form method="POST" id="form-pedido" data-ajax="false" data-stock-url="{% url 'clientes:api_stock_pedido' %}" data-ciudad-gratis="{{ ciudad_envio_gratis|default:'Duitama' }}" data-tarifa-envio="{{ tarifa_envio_externa|default:15000|unlocalize }}" data-monto-minimo="{{ monto_minimo_pedido|default:50000|unlocalize }}" autocomplete="off">
+                {% csrf_token %}
+
+                <div class="mb-5 p-4 rounded-4 shadow-sm pedido-section">
+                    <label class="form-label fw-800 text-accent text-uppercase small mb-3 pedido-section-label">1. Selección de Materiales</label>
+                    <div class="pedido-material-controls">
+                        <div class="material-picker">
+                            <div class="material-picker-control">
+                                <label class="visually-hidden" for="material-search">Buscar material</label>
+                                <input id="material-search" type="search" class="form-control material-search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="material-options" placeholder="Buscar material por nombre..." autocomplete="off">
+                                <div id="material-options" class="material-options" role="listbox" aria-label="Materiales disponibles" hidden></div>
+                            </div>
+                            <select id="select-material" class="visually-hidden" aria-hidden="true" tabindex="-1" data-app-select-native>
+                                <option value="" data-precio="0" data-stock="">Seleccione un material...</option>
+                                {% for m in materiales %}
+                                    <option value="{{ m.id }}" data-precio="{{ m.precio_referencia|unlocalize }}" data-stock="{{ m.stock_info.cantidad_actual|default:0|unlocalize }}" data-stock-minimo="{{ m.stock_info.stock_minimo|default:0|unlocalize }}" data-unit="{{ m.unidad_medida.abreviatura|default:m.unidad_medida.nombre }}">{{ m.nombre }}</option>
+                                {% endfor %}
+                            </select>
+                            <div id="disponibilidad-stock" class="material-stock-summary mt-2" aria-live="polite" hidden></div>
+                        </div>
+                        <div class="pedido-quantity">
+                            <div class="quantity-stepper pedido-quantity-stepper" data-min="1">
+                                <button type="button" class="quantity-stepper__btn quantity-stepper__btn--minus" aria-label="Disminuir cantidad" data-tooltip="Disminuir cantidad" title="Disminuir cantidad">
+                                    <i class="bi bi-dash-lg"></i>
+                                </button>
+                                <input type="number" id="input-cantidad" class="quantity-stepper__input" aria-label="Cantidad de material" min="1" value="1">
+                                <button type="button" class="quantity-stepper__btn quantity-stepper__btn--plus" aria-label="Aumentar cantidad" data-tooltip="Aumentar cantidad" title="Aumentar cantidad">
+                                    <i class="bi bi-plus-lg"></i>
+                                </button>
+                            </div>
+                            <button type="button" id="btn-agregar-material" class="btn btn-gold rounded-pill w-100 py-2 pedido-add-material-btn" aria-label="Agregar material al pedido" data-tooltip="Agregar material al pedido" title="Agregar material al pedido">
+                                Agregar
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive mt-4">
+                        <table class="table table-hover align-middle no-datatable" id="tabla-materiales">
+                            <thead>
+                                <tr class="text-muted small border-bottom border-white-10">
+                                    <th class="ps-0 py-3">Material</th>
+                                    <th class="text-center py-3">Cant.</th>
+                                    <th class="text-end py-3">Precio unitario</th>
+                                    <th class="text-end py-3">Subtotal</th>
+                                    <th class="text-end pe-0 py-3"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="lista-detalles">
+                                {% if action == 'editar' %}
+                                    {% for detalle in orden.detalles.all %}
+                                    <tr class="material-item" data-precio="{{ detalle.precio_unitario|unlocalize }}" data-subtotal="{{ detalle.subtotal|unlocalize }}">
+                                        <td class="ps-0 py-3">
+                                            <span class="text-white fw-600">{{ detalle.material.nombre }}</span>
+                                            <input type="hidden" name="material_id[]" value="{{ detalle.material.id }}">
+                                        </td>
+                                        <td class="text-center text-white-50 py-3">
+                                            <span class="badge rounded-pill px-3 material-badge">{{ detalle.cantidad }}</span>
+                                            <input type="hidden" name="cantidad[]" value="{{ detalle.cantidad }}">
+                                        </td>
+                                        <td class="text-end text-white-50 py-3">${{ detalle.precio_unitario|currency }}</td>
+                                        <td class="text-end text-accent fw-800 py-3 material-subtotal-cell">${{ detalle.subtotal|currency }}</td>
+                                        <td class="text-end pe-0 py-3">
+                                            <button type="button" class="btn btn-link text-danger p-0 btn-eliminar-material" data-subtotal="{{ detalle.subtotal|unlocalize }}" aria-label="Eliminar material" data-tooltip="Eliminar material" title="Eliminar material">
+                                                <i class="bi bi-trash3-fill"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-4 mb-5 shadow-sm pedido-total-box">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="fw-700 text-muted small text-uppercase">Subtotal de materiales:</span>
+                        <span class="fw-800 text-white" id="display-subtotal">{% if action == 'editar' %}${{ orden.subtotal|default:0|currency }}{% else %}$0{% endif %}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center pedido-shipping-row py-2 mb-2">
+                        <div>
+                            <span class="fw-700 text-muted small text-uppercase pedido-shipping-label">Tarifa por envío:</span>
+                            <small id="display-tarifa-detalle" class="d-block pedido-shipping-note">Envío gratis en Duitama; otros destinos $15.000.</small>
+                        </div>
+                        <span class="fw-800 pedido-shipping-value" id="display-tarifa-envio">{% if action == 'editar' %}${{ orden.tarifa_envio|currency }}{% else %}$0{% endif %}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center pt-2 border-top border-secondary border-opacity-25">
+                        <span class="fw-800 text-muted small text-uppercase pedido-total-label">Total Estimado del Pedido:</span>
+                        <h3 class="mb-0 fw-900 text-accent pedido-total-value" id="display-total" data-subtotal-inicial="{% if action == 'editar' %}{{ orden.subtotal|default:0|unlocalize }}{% else %}0{% endif %}">{% if action == 'editar' %}${{ orden.total|currency }}{% else %}$0{% endif %}</h3>
+                    </div>
+                    <div id="pedido-minimo-alerta" class="pedido-minimo-alerta mt-3" role="alert" hidden>
+                        <i class="bi bi-exclamation-circle-fill me-2"></i>
+                        <span id="pedido-minimo-texto">El pedido mínimo es de $50.000 para continuar al pago.</span>
+                    </div>
+                </div>
+
+                <!-- DETALLES DE ENTREGA -->
+                <div class="mb-5 p-4 rounded-4 shadow-sm pedido-section">
+                    <label class="form-label fw-800 text-accent text-uppercase small mb-3 pedido-section-label">2. Detalles Logísticos</label>
+                    <p class="text-muted small px-1 mb-3">Despachamos solo a ciudades autorizadas en Boyacá y zona cercana.</p>
+                    <div class="row g-4">
+                        <div class="col-md-12">
+                            <label class="form-label text-muted small px-3 mb-1 fw-bold text-uppercase pedido-input-label">Ciudad de destino</label>
+                            <div class="input-group">
+                                <span class="input-group-text border-0 pedido-input-icon"><i class="bi bi-building"></i></span>
+                                <select name="ciudad" id="select-ciudad" class="form-select rounded-pill border-0 px-4 py-2 pedido-input-bg" required>
+                                    <option value="">Seleccione ciudad...</option>
+                                    {% for c in ciudades_despacho %}
+                                    <option value="{{ c }}" {% if ciudad == c %}selected{% endif %}>{{ c }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label text-muted small px-3 mb-1 fw-bold text-uppercase pedido-input-label" for="input-direccion">Dirección (calle, barrio, referencia)</label>
+                            <div class="input-group pedido-direccion-group">
+                                <button type="button" class="input-group-text border-0 pedido-input-icon" data-bs-toggle="modal" data-bs-target="#modalMapa" title="Elegir ubicación en el mapa" aria-label="Elegir ubicación en el mapa">
+                                    <i class="bi bi-geo-alt-fill"></i>
+                                </button>
+                                <input type="text" id="input-direccion" name="direccion_detalle" class="form-control border-0 px-3 py-2 pedido-input-bg" placeholder="Ej: Calle 10 #15-20, Barrio Centro" value="{{ direccion_detalle|default:'' }}" required>
+                                <button type="button" class="btn btn-outline-warning pedido-map-trigger-btn d-inline-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#modalMapa">
+                                    <i class="bi bi-map-fill"></i>
+                                    <span>Elegir en mapa</span>
+                                </button>
+                            </div>
+                            <input type="hidden" id="input-latitud" name="latitud" value="">
+                            <input type="hidden" id="input-longitud" name="longitud" value="">
+                            <div id="direccion-mapa-badge" class="d-none mt-2 px-2 small d-flex align-items-center justify-content-between flex-wrap gap-2">
+                                <span class="text-success fw-600"><i class="bi bi-check-circle-fill me-1"></i>Ubicación verificada en el mapa</span>
+                                <a id="direccion-gmaps-link" href="#" target="_blank" rel="noopener noreferrer" class="text-warning text-decoration-none fw-600">
+                                    <i class="bi bi-box-arrow-up-right me-1"></i>Abrir en Google Maps
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                                                    <label for="fecha_entrega_text" class="form-label text-muted small px-3 mb-1 fw-bold text-uppercase pedido-input-label">Fecha y Hora Programada</label>
+                                                    <div class="input-group pedido-picker-wrapper">
+                                                        <button id="btn-fecha-entrega" type="button" class="input-group-text border-0 pedido-input-icon" aria-label="Seleccionar fecha de entrega" data-tooltip="Seleccionar fecha de entrega" title="Seleccionar fecha de entrega">
+                                                            <i class="bi bi-calendar-event"></i>
+                                                        </button>
+                                                        <input id="fecha_entrega_text" type="text" name="fecha_entrega" class="form-control rounded-pill border-0 px-4 py-2 pedido-input-bg" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="DD/MM/YYYY HH:MM" value="{% if fecha_entrega %}{{ fecha_entrega }}{% elif orden and orden.fecha_entrega_programada %}{{ orden.fecha_entrega_programada|date:'d/m/Y H:i' }}{% endif %}">
+                                                    </div>
+                                                    <div class="form-text text-white-50 small mt-2">Selecciona fecha y hora con el calendario.</div>
+                                                </div>
+                    </div>
+                </div>
+
+                <div class="d-grid gap-3 mt-4">
+                    <button type="submit" id="btn-confirmar-pedido" class="btn btn-gold rounded-pill py-3 fw-900 shadow-sm text-uppercase pedido-submit-btn" aria-label="Enviar formulario" data-tooltip="Enviar formulario" title="Enviar formulario">
+                        <i class="bi bi-check2-all me-2"></i> {% if action == 'crear' %}Confirmar y Enviar Pedido{% else %}Guardar Cambios{% endif %}
+                    </button>
+                    {% if action == 'editar' and orden %}
+                    <a href="{% url 'pedidos:ver_pedido_admin' orden.codigo_pedido %}" class="btn btn-outline-light rounded-pill py-2 fw-700 text-white pedido-cancel-btn" aria-label="Volver al pedido" data-tooltip="Volver al pedido" title="Volver al pedido">
+                        <i class="bi bi-arrow-left me-2"></i> Cancelar y Volver
+                    </a>
+                    {% elif user.rol == 'admin' or user.usuario.rol == 'admin' or user.is_superuser %}
+                    <a href="{% url 'pedidos:lista_pedidos_admin' %}" class="btn btn-outline-light rounded-pill py-2 fw-700 text-white pedido-cancel-btn" aria-label="Volver a pedidos" data-tooltip="Volver a pedidos" title="Volver a pedidos">
+                        <i class="bi bi-arrow-left me-2"></i> Cancelar y Volver
+                    </a>
+                    {% else %}
+                    <a href="{% url 'clientes:mis_pedidos' %}" class="btn btn-outline-light rounded-pill py-2 fw-700 text-white pedido-cancel-btn" aria-label="Volver" data-tooltip="Volver" title="Volver">
+                        <i class="bi bi-arrow-left me-2"></i> Cancelar y Volver
+                    </a>
+                    {% endif %}
+                </div>
+            </form>
+            <dialog id="entrega-dialog" class="entrega-dialog" aria-labelledby="entrega-title">
+                <form method="dialog" data-ajax="false">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h2 id="entrega-title" class="h5 mb-0">Programar entrega</h2>
+                        <button type="button" class="btn" data-close aria-label="Cerrar">
+                            <i class="bi bi-x-lg" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    <label>Fecha
+                        <input class="form-control mt-1" type="date" id="entrega-dia" min="{% now 'Y-m-d' %}" max="2099-12-31" required>
+                    </label>
+                    <label>Hora
+                        <input class="form-control mt-1" type="time" id="entrega-hora" required>
+                    </label>
+                    <div class="d-flex flex-wrap gap-2 justify-content-end">
+                        <button type="button" class="btn me-auto" data-clear>Borrar</button>
+                        <button type="button" class="btn" data-close>Cancelar</button>
+                        <button type="submit" class="btn btn-gold">Listo</button>
+                    </div>
+                </form>
+            </dialog>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Selector interactivo de dirección con Leaflet + OpenStreetMap -->
+<div class="modal fade" id="modalMapa" tabindex="-1" aria-labelledby="modalMapaLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content ct-map-modal">
+            <div class="modal-header border-secondary border-opacity-25">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="ct-map-modal__icon"><i class="bi bi-geo-alt-fill"></i></span>
+                    <div>
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <h5 class="modal-title fw-800 mb-0" id="modalMapaLabel">Seleccionar ubicación exacta</h5>
+                            <span id="mapa-modo-badge" class="badge rounded-pill" style="background:rgba(16,185,129,0.16);color:#34d399;border:1px solid rgba(16,185,129,0.35);">
+                                <i class="bi bi-wifi me-1"></i>En línea
+                            </span>
+                        </div>
+                        <small class="text-muted">Busca una calle, barrio o referencia, o haz clic / arrastra el marcador</small>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <div class="position-relative mb-3">
+                    <div class="input-group ct-map-search-group">
+                        <span class="input-group-text bg-transparent border-secondary border-opacity-25 text-warning">
+                            <i class="bi bi-search"></i>
+                        </span>
+                        <input type="text" id="buscador-mapa" class="form-control ct-map-search-input"
+                               placeholder="Busca barrio, calle, lugar o pega enlace de Google Maps..." autocomplete="off">
+                        <button type="button" id="btn-mi-ubicacion" class="btn btn-outline-light border-secondary border-opacity-25"
+                                title="Usar mi ubicación actual (GPS)" aria-label="Usar mi ubicación actual">
+                            <i class="bi bi-crosshair"></i>
+                        </button>
+                        <button type="button" id="btn-buscar-mapa" class="btn btn-warning fw-bold px-3">
+                            <i class="bi bi-search me-1"></i> Buscar
+                        </button>
+                    </div>
+                    <div id="mapa-sugerencias" class="ct-map-suggestions d-none" role="listbox" aria-label="Sugerencias de direcciones"></div>
+                </div>
+
+                <div id="mapa-selector" class="ct-map-canvas"></div>
+
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mt-3 px-1">
+                    <small class="text-muted" id="preview-direccion" role="status">
+                        <i class="bi bi-info-circle text-warning me-1"></i>Haz clic en el mapa o arrastra el marcador hacia el punto exacto.
+                    </small>
+                    <a id="preview-gmaps-link" href="#" target="_blank" rel="noopener noreferrer"
+                       class="small text-warning text-decoration-none fw-600 d-none">
+                        <i class="bi bi-box-arrow-up-right me-1"></i>Ver en Google Maps
+                    </a>
+                </div>
+
+                <div class="row g-2 mt-2">
+                    <div class="col-md-7">
+                        <label class="form-label text-muted small mb-1 fw-bold text-uppercase" for="mapa-direccion-editable">Dirección detectada (puedes ajustarla)</label>
+                        <input type="text" id="mapa-direccion-editable" class="form-control form-control-sm ct-map-search-input"
+                               placeholder="Se completará al marcar en el mapa...">
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label text-muted small mb-1 fw-bold text-uppercase" for="mapa-complemento">Número / Referencia (opcional)</label>
+                        <input type="text" id="mapa-complemento" class="form-control form-control-sm ct-map-search-input"
+                               placeholder="Ej: #15-20, Casa 4, frente al parque">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-secondary border-opacity-25">
+                <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" id="btn-confirmar-ubicacion" disabled class="btn btn-warning fw-bold rounded-pill px-4">
+                    <i class="bi bi-check2-circle me-1"></i> Usar esta dirección
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
+<script src="{% static 'js/clientes/form.js' %}?v=2.1"></script>
+<script src="{% static 'js/clientes/map-picker.js' %}?v=1.6"></script>
+{% endblock %}

@@ -1,0 +1,226 @@
+{% if user.is_authenticated %}
+{% with active_role=user.usuario.rol %}
+<nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Navegación rápida móvil">
+  {% if active_role == 'admin' %}
+  <a href="{% url 'usuarios:panel' %}"
+     class="mobile-bottom-nav__item {% if request.resolver_match.url_name == 'panel' %}is-active{% endif %}">
+    <i class="bi bi-grid-1x2-fill"></i>
+    <span>Inicio</span>
+  </a>
+  <a href="{% url 'pedidos:lista_pedidos_admin' %}"
+     class="mobile-bottom-nav__item {% if request.resolver_match.app_name == 'pedidos' %}is-active{% endif %}">
+    <i class="bi bi-cart-check-fill"></i>
+    <span>Pedidos</span>
+  </a>
+  <a href="{% url 'pagos:lista_pagos' %}"
+     class="mobile-bottom-nav__item {% if request.resolver_match.app_name == 'pagos' %}is-active{% endif %}">
+    <i class="bi bi-wallet2"></i>
+    <span>Pagos</span>
+  </a>
+  <a href="{% url 'catalogo:materiales_lista' %}"
+     class="mobile-bottom-nav__item {% if request.resolver_match.app_name == 'catalogo' %}is-active{% endif %}">
+    <i class="bi bi-box-seam-fill"></i>
+    <span>Catálogo</span>
+  </a>
+  <button type="button" class="mobile-bottom-nav__item js-mobile-open-menu" aria-label="Abrir menú completo">
+    <i class="bi bi-list"></i>
+    <span>Menú</span>
+  </button>
+
+  {% elif active_role == 'cliente' %}
+  <a href="{% url 'clientes:panel_cliente' %}"
+     class="mobile-bottom-nav__item {% if request.resolver_match.url_name == 'panel_cliente' %}is-active{% endif %}">
+    <i class="bi bi-grid-1x2-fill"></i>
+    <span>Inicio</span>
+  </a>
+  <a href="{% url 'clientes:mis_pedidos' %}"
+     class="mobile-bottom-nav__item {% if request.resolver_match.url_name == 'mis_pedidos' %}is-active{% endif %}">
+    <i class="bi bi-cart-fill"></i>
+    <span>Pedidos</span>
+  </a>
+  <a href="{% url 'clientes:crear_pedido' %}"
+     class="mobile-bottom-nav__item mobile-bottom-nav__item--cta {% if request.resolver_match.url_name == 'crear_pedido' %}is-active{% endif %}">
+    <span class="mobile-bottom-nav__fab"><i class="bi bi-plus-lg"></i></span>
+    <span>Pedir</span>
+  </a>
+  <a href="{% url 'pagos:mis_pagos' %}"
+     class="mobile-bottom-nav__item {% if request.resolver_match.app_name == 'pagos' %}is-active{% endif %}">
+    <i class="bi bi-wallet2"></i>
+    <span>Pagos</span>
+  </a>
+  <button type="button" class="mobile-bottom-nav__item js-mobile-open-menu" aria-label="Abrir menú completo">
+    <i class="bi bi-list"></i>
+    <span>Menú</span>
+  </button>
+
+  {% elif active_role == 'conductor' %}
+  <a href="{% url 'usuarios:panel_conductor' %}"
+     class="mobile-bottom-nav__item {% if request.resolver_match.url_name == 'panel_conductor' %}is-active{% endif %}">
+    <i class="bi bi-grid-1x2-fill"></i>
+    <span>Inicio</span>
+  </a>
+  <a href="{% url 'usuarios:pedidos_conductor' %}"
+     class="mobile-bottom-nav__item {% if request.resolver_match.url_name == 'pedidos_conductor' %}is-active{% endif %}">
+    <i class="bi bi-truck"></i>
+    <span>Entregas</span>
+  </a>
+  <a href="{% url 'logistica:mis_novedades' %}"
+     class="mobile-bottom-nav__item {% if request.resolver_match.app_name == 'logistica' %}is-active{% endif %}">
+    <i class="bi bi-flag-fill"></i>
+    <span>Novedades</span>
+  </a>
+  <a href="{% url 'usuarios:perfil_conductor' %}"
+     class="mobile-bottom-nav__item {% if request.resolver_match.url_name == 'perfil_conductor' %}is-active{% endif %}">
+    <i class="bi bi-person-circle"></i>
+    <span>Cuenta</span>
+  </a>
+  <button type="button" class="mobile-bottom-nav__item js-mobile-open-menu" aria-label="Abrir menú completo">
+    <i class="bi bi-list"></i>
+    <span>Menú</span>
+  </button>
+  {% endif %}
+</nav>
+
+<script data-ajax-persistent>
+(function () {
+  if (window.__ctMobileBottomNavBound) return;
+  window.__ctMobileBottomNavBound = true;
+
+  function syncActiveBottomNav() {
+    const nav = document.getElementById('mobileBottomNav');
+    if (!nav) return;
+    const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
+    nav.querySelectorAll('a.mobile-bottom-nav__item').forEach(function (link) {
+      const href = (link.getAttribute('href') || '').replace(/\/+$/, '') || '/';
+      link.classList.toggle('is-active', href === currentPath);
+    });
+  }
+
+  document.addEventListener('click', function (e) {
+    const btn = e.target.closest('.js-mobile-open-menu');
+    if (!btn) return;
+    e.preventDefault();
+    const toggle = document.getElementById('sidebarToggle');
+    if (toggle) {
+      toggle.click();
+      return;
+    }
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+    if (sidebar) sidebar.classList.toggle('active');
+    if (overlay) overlay.classList.toggle('active');
+  });
+
+  document.addEventListener('app:page-loaded', syncActiveBottomNav);
+  document.addEventListener('DOMContentLoaded', syncActiveBottomNav);
+
+  function ensureMobileTableScroll() {
+    if (window.innerWidth >= 768) return;
+    document.querySelectorAll('.main-content table.table').forEach(function (table) {
+      if (table.classList.contains('admin-recent-orders-table')) return;
+      if (table.closest('.table-responsive, .driver-deliveries-scroll, .supplier-table-wrap, .orders-list-scroll')) return;
+      var wrapper = document.createElement('div');
+      wrapper.className = 'table-responsive';
+      table.before(wrapper);
+      wrapper.appendChild(table);
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', ensureMobileTableScroll);
+  document.addEventListener('app:page-loaded', ensureMobileTableScroll);
+  window.addEventListener('resize', ensureMobileTableScroll);
+  if (window.jQuery) {
+    window.jQuery(document).on('draw.dt', ensureMobileTableScroll);
+  }
+
+  // =========================================================================
+  // Respaldo global automático de imágenes (avatares y media faltantes tras git clone)
+  // Si una imagen no existe en disco, siempre muestra un avatar/imagen por defecto.
+  // =========================================================================
+  var AVATAR_COLORS = ['#2563eb', '#059669', '#d97706', '#7c3aed', '#0891b2', '#dc2626', '#4f46e5', '#0d9488'];
+
+  function _inicialesDesdeTexto(texto) {
+    var clean = String(texto || '').trim();
+    if (!clean || /^avatar$/i.test(clean)) return 'CT';
+    var parts = clean.split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) {
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+    return clean.slice(0, 2).toUpperCase();
+  }
+
+  function _colorDeterministico(texto) {
+    var s = String(texto || 'CT');
+    var h = 0;
+    for (var i = 0; i < s.length; i++) {
+      h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+    }
+    return AVATAR_COLORS[Math.abs(h) % AVATAR_COLORS.length];
+  }
+
+  function _svgAvatarDataUri(altText) {
+    var initials = _inicialesDesdeTexto(altText);
+    var bg = _colorDeterministico(altText);
+    var svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">' +
+        '<rect width="80" height="80" rx="40" fill="' + bg + '"/>' +
+        '<text x="40" y="42" text-anchor="middle" dominant-baseline="central" ' +
+          'fill="#ffffff" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" ' +
+          'font-size="30" font-weight="700">' + initials + '</text>' +
+      '</svg>';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+
+  var DEFAULT_MEDIA_SVG =
+    'data:image/svg+xml;charset=utf-8,' +
+    encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90">' +
+        '<rect width="120" height="90" rx="10" fill="#1e293b"/>' +
+        '<rect x="34" y="24" width="52" height="36" rx="6" fill="none" stroke="#64748b" stroke-width="3"/>' +
+        '<circle cx="48" cy="36" r="4" fill="#94a3b8"/>' +
+        '<path d="M36 56 L54 42 L66 51 L74 45 L84 56 Z" fill="#475569"/>' +
+      '</svg>'
+    );
+
+  function aplicarImagenPorDefecto(img) {
+    if (!img || img.tagName !== 'IMG' || img.dataset.ctFallbackApplied === '1') return;
+    var src = img.getAttribute('src') || '';
+    if (src.indexOf('data:image/') === 0) return;
+    img.dataset.ctFallbackApplied = '1';
+
+    var esAvatar =
+      src.indexOf('/perfiles/') !== -1 ||
+      img.classList.contains('rounded-circle') ||
+      img.classList.contains('navbar-avatar-img') ||
+      !!img.closest('.avatar-container, .conductor-identity, .user-avatar');
+
+    if (esAvatar) {
+      img.src = _svgAvatarDataUri(img.getAttribute('alt') || 'Usuario');
+    } else {
+      img.src = DEFAULT_MEDIA_SVG;
+    }
+  }
+
+  document.addEventListener('error', function (e) {
+    if (e.target && e.target.tagName === 'IMG') {
+      aplicarImagenPorDefecto(e.target);
+    }
+  }, true);
+
+  function revisarImagenesRotas() {
+    document.querySelectorAll('img').forEach(function (img) {
+      if (img.complete && img.naturalWidth === 0) {
+        aplicarImagenPorDefecto(img);
+      }
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', revisarImagenesRotas);
+  document.addEventListener('app:page-loaded', revisarImagenesRotas);
+  if (window.jQuery) {
+    window.jQuery(document).on('draw.dt', revisarImagenesRotas);
+  }
+})();
+</script>
+{% endwith %}
+{% endif %}

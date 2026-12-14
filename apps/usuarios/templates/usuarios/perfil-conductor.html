@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Mi Perfil - Conductor | Constru-Trans{% endblock %}
+
+{% block header_title %}Mi Perfil de Conductor{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/perfil-moderno.css' %}?v=1.6">
+{% endblock %}
+
+{% block extra_js %}
+{{ block.super }}
+<script src="{% static 'js/usuarios/cargar-foto-perfil.js' %}"></script>
+{% endblock %}
+
+{% block content %}
+<div class="ct-profile-page container-fluid">
+    <div class="row g-4 align-items-stretch">
+        <!-- Columna izquierda: Identidad del Conductor -->
+        <div class="col-lg-5" data-aos="fade-right">
+            <section class="ct-profile-card">
+                {% if request.user.pk == conductor.pk %}
+                <form id="ctAvatarUploadForm" method="POST" action="{% url 'usuarios:editar_perfil' %}" enctype="multipart/form-data" class="d-none">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="upload_photo">
+                    <input type="hidden" name="next" value="{{ request.path }}">
+                    <input type="file" name="foto_perfil" id="ctAvatarFileInput" accept="image/png,image/jpeg,image/webp">
+                </form>
+                <div id="ctAvatarUploadStatus" class="small text-center" role="status"></div>
+                {% endif %}
+
+                <div class="ct-avatar-stage">
+                    {% if conductor.foto_perfil %}
+                        <button type="button" class="ct-avatar-zoom" data-bs-toggle="modal"
+                                data-bs-target="#ctAvatarZoomModal" aria-label="Ampliar foto de perfil">
+                            <img src="{{ conductor.foto_perfil.url }}" alt="" class="ct-avatar-img">
+                        </button>
+                    {% else %}
+                        <div class="ct-avatar-fallback">{{ conductor.nombres|default:conductor.username|slice:":1"|upper }}</div>
+                    {% endif %}
+                </div>
+
+                {% if request.user.pk == conductor.pk %}
+                    {% include "partials/acciones_foto_perfil.html" with foto=conductor.foto_perfil %}
+                {% endif %}
+                <h1 class="ct-profile-name">{{ conductor.nombres }} {{ conductor.apellidos }}</h1>
+                <div class="text-center">
+                    <span class="ct-role-pill ct-role-pill--green">Conductor</span>
+                </div>
+
+                <div class="ct-info-grid">
+                    <div class="ct-info-box">
+                        <div class="ct-info-box__icon"><i class="bi bi-envelope"></i></div>
+                        <div class="ct-info-box__body">
+                            <div class="ct-info-box__label">Correo electrónico</div>
+                            <div class="ct-info-box__value" title="{{ conductor.email }}">{{ conductor.email|default:"No registrado" }}</div>
+                        </div>
+                    </div>
+                    <div class="ct-info-box">
+                        <div class="ct-info-box__icon"><i class="bi bi-telephone"></i></div>
+                        <div class="ct-info-box__body">
+                            <div class="ct-info-box__label">Teléfono / Contacto</div>
+                            <div class="ct-info-box__value">{{ conductor.telefono|default:"No registrado" }}</div>
+                        </div>
+                    </div>
+                    <div class="ct-info-box">
+                        <div class="ct-info-box__icon"><i class="bi bi-card-heading"></i></div>
+                        <div class="ct-info-box__body">
+                            <div class="ct-info-box__label">Licencia de Conducción</div>
+                            <div class="ct-info-box__value">
+                                {% if perfil_conductor and perfil_conductor.numero_licencia %}
+                                    {{ perfil_conductor.numero_licencia }}{% if perfil_conductor.categoria_licencia %} ({{ perfil_conductor.categoria_licencia }}){% endif %}
+                                {% else %}
+                                    Sin registrar
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ct-info-box">
+                        <div class="ct-info-box__icon"><i class="bi bi-heart-pulse"></i></div>
+                        <div class="ct-info-box__body">
+                            <div class="ct-info-box__label">Estado / EPS</div>
+                            <div class="ct-info-box__value">
+                                {% if perfil_conductor and perfil_conductor.eps %}{{ perfil_conductor.eps.codigo_eps }}{% else %}{{ conductor.estado|default:"activo"|capfirst }}{% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {% if request.user.pk == conductor.pk %}
+                <div class="ct-profile-actions">
+                    <a href="{% url 'usuarios:editar_perfil' %}" class="ct-profile-btn ct-profile-btn--outline-gold">
+                        <i class="bi bi-pencil"></i> Editar Perfil
+                    </a>
+                    <button type="button" class="ct-profile-btn ct-profile-btn--outline-slate" data-bs-toggle="modal" data-bs-target="#cambiarPasswordModal">
+                        <i class="bi bi-lock"></i> Cambiar Contraseña
+                    </button>
+                </div>
+                {% endif %}
+            </section>
+        </div>
+
+        <!-- Columna derecha: Operación y Flota del Conductor -->
+        <div class="col-lg-7" data-aos="fade-left">
+            <section class="ct-profile-card ct-profile-card--right">
+                <h2 class="ct-panel-title">Operación y Flota</h2>
+
+                <div class="ct-status-box">
+                    <div>
+                        <div class="ct-status-box__kicker">Vehículo Asignado</div>
+                        <h3 class="ct-status-box__headline">
+                            {% if vehiculo %}
+                                {{ vehiculo.placa }} · {{ vehiculo.tipo_vehiculo }}
+                            {% else %}
+                                Sin vehículo asignado
+                            {% endif %}
+                        </h3>
+                        <p class="ct-status-box__sub">
+                            <i class="bi bi-truck me-1"></i>
+                            {% if vehiculo %}
+                                Capacidad: <strong>{{ vehiculo.capacidad_carga }} t</strong> ·
+                                <span class="ct-status-ok">{{ vehiculo.get_estado_display|default:vehiculo.estado|capfirst }}</span>
+                            {% else %}
+                                Cuando se te asigne un despacho verás aquí tu unidad asignada.
+                            {% endif %}
+                        </p>
+                    </div>
+                    <a href="{% url 'usuarios:mis_entregas' %}" class="ct-profile-btn ct-profile-btn--outline-gold">
+                        <i class="bi bi-geo-alt"></i> Mis Entregas
+                    </a>
+                </div>
+
+                <div class="ct-kpi-grid">
+                    <div class="ct-kpi-card">
+                        <div class="ct-kpi-card__icon"><i class="bi bi-check2-circle"></i></div>
+                        <div>
+                            <div class="ct-kpi-card__label">Completados</div>
+                            <div class="ct-kpi-card__value">{{ viajes_completados }}</div>
+                        </div>
+                    </div>
+                    <div class="ct-kpi-card">
+                        <div class="ct-kpi-card__icon"><i class="bi bi-sign-turn-right"></i></div>
+                        <div>
+                            <div class="ct-kpi-card__label">En Ruta</div>
+                            <div class="ct-kpi-card__value">{{ en_ruta_count|default:0 }}</div>
+                        </div>
+                    </div>
+                    <div class="ct-kpi-card">
+                        <div class="ct-kpi-card__icon"><i class="bi bi-clipboard-data"></i></div>
+                        <div>
+                            <div class="ct-kpi-card__label">Asignados</div>
+                            <div class="ct-kpi-card__value">{{ pedidos|length }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ct-mode-box">
+                    <div class="ct-mode-box__title">Accesos Rápidos de Conductor</div>
+                    <div class="ct-mode-box__actions">
+                        <a href="{% url 'logistica:mis_novedades' %}" class="ct-profile-btn ct-profile-btn--outline-slate">
+                            <i class="bi bi-exclamation-octagon"></i> Mis Novedades
+                        </a>
+                        <a href="{% url 'usuarios:panel_conductor' %}" class="ct-profile-btn ct-profile-btn--solid-gold">
+                            <i class="bi bi-grid-1x2-fill"></i> Ir a mi Panel
+                        </a>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Franja inferior: Identidad, Operación y Accesos Directos -->
+    <div class="ct-profile-bottom-strip" data-aos="fade-up">
+        <div class="ct-bottom-card">
+            <div class="ct-bottom-card__kicker"><i class="bi bi-person-badge"></i> Credenciales de Conductor</div>
+            <div class="ct-bottom-card__main">@{{ conductor.username }}</div>
+            <div class="ct-bottom-card__meta">
+                Documento: {{ conductor.tipo_documento|default:"CC" }} {{ conductor.documento|default:"No registrado" }} · Miembro desde {{ conductor.date_joined|date:"d/m/Y" }}
+            </div>
+        </div>
+        <div class="ct-bottom-card">
+            <div class="ct-bottom-card__kicker"><i class="bi bi-truck"></i> Resumen Operativo</div>
+            <div class="ct-bottom-card__main">{{ viajes_completados }} completado{{ viajes_completados|pluralize:"s" }} · {{ en_ruta_count|default:0 }} en ruta</div>
+            <div class="ct-bottom-card__meta">
+                {% if vehiculo %}Unidad actual: {{ vehiculo.placa }} ({{ vehiculo.tipo_vehiculo }}){% else %}Disponible para asignación de despacho{% endif %}.
+            </div>
+        </div>
+        <div class="ct-bottom-card">
+            <div class="ct-bottom-card__kicker"><i class="bi bi-lightning-charge"></i> Accesos Directos</div>
+            <div class="ct-quick-pills">
+                <a href="{% url 'usuarios:mis_entregas' %}" class="ct-quick-pill"><i class="bi bi-geo-alt"></i> Mis Entregas</a>
+                <a href="{% url 'logistica:mis_novedades' %}" class="ct-quick-pill"><i class="bi bi-exclamation-octagon"></i> Novedades</a>
+                <a href="{% url 'ayuda:index' %}" class="ct-quick-pill"><i class="bi bi-question-circle"></i> Ayuda</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if conductor.foto_perfil %}
+    {% include "partials/ampliar_foto_perfil.html" with perfil=conductor %}
+{% endif %}
+{% if request.user.pk == conductor.pk %}
+    {% include "partials/cambiar_password_modal.html" %}
+{% endif %}
+{% endblock %}

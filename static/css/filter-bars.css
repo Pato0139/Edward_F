@@ -1,0 +1,693 @@
+/**
+ * filter-bars.css
+ * Sistema unificado y moderno de barras de filtros, accesos rápidos por estado
+ * y encabezados compactos para todas las tablas de Constru-Trans.
+ */
+
+/* =====================================================================
+   1. Encabezado compacto (título a la izquierda, botón crear a la derecha)
+      + tipografía amplia y legible encima de todas las tablas
+   ===================================================================== */
+.standard-page-header h1,
+.standard-page-header h2,
+.inventory-materials-page h2,
+.compras-list-page h2,
+main > .container-fluid > .row h2,
+main > .container-fluid > .d-flex h1,
+main > .container-fluid > .d-flex h2 {
+  font-size: clamp(1.55rem, 2.1vw, 2rem) !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em;
+  line-height: 1.2 !important;
+}
+
+.standard-page-header h2 i,
+.standard-page-header h1 i,
+.compras-list-page h2 i {
+  font-size: 1.05em;
+  vertical-align: -0.05em;
+}
+
+.standard-page-header .page-subtitle,
+.standard-page-header p.text-muted,
+.inventory-materials-page .page-subtitle,
+.compras-list-page .page-subtitle,
+main > .container-fluid > .row p.text-muted {
+  font-size: 0.96rem !important;
+  color: #cbd5e1 !important;
+  line-height: 1.45 !important;
+}
+
+[data-theme="light"] .standard-page-header .page-subtitle,
+[data-theme="light"] .standard-page-header p.text-muted,
+[data-theme="light"] .inventory-materials-page .page-subtitle,
+[data-theme="light"] .compras-list-page .page-subtitle,
+[data-theme="light"] main > .container-fluid > .row p.text-muted {
+  color: #475569 !important;
+}
+
+.standard-page-header .badge,
+.inventory-materials-page .standard-page-header .badge {
+  font-size: 0.84rem !important;
+  font-weight: 700 !important;
+  padding: 0.42rem 0.95rem !important;
+  letter-spacing: 0.2px;
+}
+
+@media (min-width: 768px) {
+  .standard-page-header {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 1rem !important;
+  }
+
+  .standard-page-header > :last-child:not(.standard-filter-bar):not(.filter-bar-card) {
+    width: auto !important;
+    flex-shrink: 0;
+  }
+
+  .standard-page-header .btn-main-action {
+    min-height: 44px;
+    padding: 0.65rem 1.35rem !important;
+    border-radius: 12px !important;
+    font-size: 0.85rem;
+    letter-spacing: 0.4px;
+  }
+}
+
+/* No duplicar filtros rápidos: el desplegable es el único control de estado. */
+.ct-quick-filters {
+  display: none !important;
+}
+
+.ct-field-label {
+  display: none !important;
+}
+
+/* =====================================================================
+   3. Tarjeta de filtros moderna (íconos internos y controles compactos)
+   ===================================================================== */
+.filter-bar-card.ct-filter-enhanced {
+  background: rgba(17, 24, 39, 0.72) !important;
+  border: 1px solid rgba(148, 163, 184, 0.16) !important;
+  border-radius: 14px !important;
+  padding: 0.95rem 1.05rem !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22) !important;
+}
+
+.materiales-filter-bar {
+  padding: 0;
+}
+
+.materiales-filter-bar .ct-quick-filters {
+  margin-bottom: 0.75rem;
+}
+
+.ct-field-box {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.ct-field-icon {
+  position: absolute;
+  left: 13px;
+  z-index: 2;
+  color: #64748b;
+  font-size: 0.92rem;
+  pointer-events: none;
+  transition: color 0.18s ease;
+}
+
+.ct-field-box:focus-within .ct-field-icon {
+  color: #60a5fa;
+}
+
+.ct-field-box .form-control,
+.ct-field-box .form-select {
+  width: 100% !important;
+  min-width: 0;
+  min-height: 44px !important;
+  height: 44px;
+  padding: 0.55rem 0.9rem 0.5rem 2.35rem !important;
+  font-size: 0.88rem !important;
+  color: #f1f5f9 !important;
+  background-color: rgba(15, 23, 42, 0.75) !important;
+  border: 1px solid rgba(148, 163, 184, 0.22) !important;
+  border-radius: 10px !important;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.ct-field-box .form-select {
+  padding-right: 2.2rem !important;
+}
+
+/* El estado seleccionado conserva el código de color de los antiguos chips,
+   ahora aplicado directamente al campo desplegable. */
+.ct-status-select {
+  padding-right: 3.25rem !important;
+}
+
+.ct-status-dot {
+  position: absolute;
+  top: 50%;
+  right: 2.15rem;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.ct-status-dot--green { background: #22c55e; box-shadow: 0 0 0.45rem rgba(34, 197, 94, 0.6); }
+.ct-status-dot--blue { background: #3b82f6; box-shadow: 0 0 0.45rem rgba(59, 130, 246, 0.6); }
+.ct-status-dot--amber { background: #f59e0b; box-shadow: 0 0 0.45rem rgba(245, 158, 11, 0.6); }
+.ct-status-dot--red { background: #ef4444; box-shadow: 0 0 0.45rem rgba(239, 68, 68, 0.6); }
+.ct-status-dot--slate { background: #94a3b8; }
+
+.main-content .ct-field-box .ct-status-select--green { border-color: rgba(34, 197, 94, 0.6) !important; }
+.main-content .ct-field-box .ct-status-select--blue { border-color: rgba(59, 130, 246, 0.65) !important; }
+.main-content .ct-field-box .ct-status-select--amber { border-color: rgba(245, 158, 11, 0.7) !important; }
+.main-content .ct-field-box .ct-status-select--red { border-color: rgba(239, 68, 68, 0.65) !important; }
+
+.ct-status-select option[data-ct-status-tone="green"] { color: #34d399 !important; background-color: #12352c !important; font-weight: 700; }
+.ct-status-select option[data-ct-status-tone="blue"] { color: #93c5fd !important; background-color: #172b47 !important; font-weight: 700; }
+.ct-status-select option[data-ct-status-tone="amber"] { color: #fbbf24 !important; background-color: #3a2b12 !important; font-weight: 700; }
+.ct-status-select option[data-ct-status-tone="red"] { color: #fca5a5 !important; background-color: #3b1b22 !important; font-weight: 700; }
+.ct-status-select option[data-ct-status-tone="slate"] { color: #cbd5e1 !important; background-color: #273244 !important; font-weight: 700; }
+
+.ct-field-box .form-control::placeholder {
+  color: #64748b !important;
+}
+
+.ct-field-box .form-control:hover,
+.ct-field-box .form-select:hover {
+  border-color: rgba(148, 163, 184, 0.4) !important;
+}
+
+.ct-field-box .form-control:focus,
+.ct-field-box .form-select:focus {
+  background-color: rgba(15, 23, 42, 0.95) !important;
+  border-color: #3b82f6 !important;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18) !important;
+  outline: none !important;
+}
+
+.ct-field-box .form-select option {
+  background-color: #0f172a;
+  color: #f1f5f9;
+}
+
+/* Botón Limpiar filtros con etiqueta clara y proporción equilibrada */
+.filter-bar-card.ct-filter-enhanced .filter-clear-btn,
+.ct-clear-btn {
+  width: auto !important;
+  min-width: 148px !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  padding: 0 1.2rem !important;
+  border-radius: 10px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.45rem !important;
+  font-size: 0.84rem !important;
+  font-weight: 600 !important;
+  color: #cbd5e1 !important;
+  background: rgba(30, 41, 59, 0.72) !important;
+  border: 1px solid rgba(148, 163, 184, 0.22) !important;
+  white-space: nowrap;
+  text-decoration: none !important;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.filter-bar-card.ct-filter-enhanced .filter-clear-btn:hover,
+.ct-clear-btn:hover {
+  background: rgba(51, 65, 85, 0.9) !important;
+  border-color: rgba(148, 163, 184, 0.45) !important;
+  color: #ffffff !important;
+}
+
+.filter-bar-card.ct-filter-enhanced .filter-clear-btn.has-active-filters,
+.ct-clear-btn.has-active-filters {
+  border-color: rgba(245, 158, 11, 0.5) !important;
+  color: #fbbf24 !important;
+  background: rgba(245, 158, 11, 0.1) !important;
+}
+
+/* =====================================================================
+   4. DataTables toolbar ("Mostrar 10 registros por página")
+   ===================================================================== */
+.dataTables_wrapper .dataTables_length {
+  padding: 0.5rem 0.25rem 0.75rem;
+}
+
+.dataTables_wrapper .dataTables_length label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.84rem;
+  color: var(--color-muted, #94a3b8);
+}
+
+.dataTables_wrapper .dataTables_length select {
+  min-height: 36px;
+  padding: 0.25rem 1.8rem 0.25rem 0.7rem !important;
+  border-radius: 9px !important;
+  border: 1px solid rgba(148, 163, 184, 0.24) !important;
+  background-color: rgba(15, 23, 42, 0.75) !important;
+  color: #f1f5f9 !important;
+  font-weight: 600;
+}
+
+/* =====================================================================
+   5. Tema claro ([data-theme="light"])
+   ===================================================================== */
+[data-theme="light"] .filter-bar-card.ct-filter-enhanced {
+  background: #ffffff !important;
+  border-color: #e2e8f0 !important;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06) !important;
+}
+
+[data-theme="light"] .ct-field-box .form-control,
+[data-theme="light"] .ct-field-box .form-select {
+  background-color: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+[data-theme="light"] .ct-field-box .form-select option {
+  background-color: #ffffff;
+  color: #0f172a;
+}
+
+[data-theme="light"] .main-content .ct-field-box .ct-status-select--green { border-color: #16a34a !important; }
+[data-theme="light"] .main-content .ct-field-box .ct-status-select--blue { border-color: #2563eb !important; }
+[data-theme="light"] .main-content .ct-field-box .ct-status-select--amber { border-color: #d97706 !important; }
+[data-theme="light"] .main-content .ct-field-box .ct-status-select--red { border-color: #dc2626 !important; }
+
+[data-theme="light"] .ct-status-select option[data-ct-status-tone="green"] { color: #15803d !important; background-color: #dcfce7 !important; }
+[data-theme="light"] .ct-status-select option[data-ct-status-tone="blue"] { color: #1d4ed8 !important; background-color: #dbeafe !important; }
+[data-theme="light"] .ct-status-select option[data-ct-status-tone="amber"] { color: #b45309 !important; background-color: #fef3c7 !important; }
+[data-theme="light"] .ct-status-select option[data-ct-status-tone="red"] { color: #b91c1c !important; background-color: #fee2e2 !important; }
+
+[data-theme="accessibility"] .ct-field-box .ct-status-select {
+  border: 2px solid #fff !important;
+  background-color: #000 !important;
+  color: #fff !important;
+}
+
+[data-theme="accessibility"] .ct-status-dot {
+  outline: 1px solid #fff;
+  box-shadow: none;
+}
+
+[data-theme="accessibility"] .ct-status-select option {
+  background: #000 !important;
+  color: #fff !important;
+}
+
+[data-theme="light"] .filter-bar-card.ct-filter-enhanced .filter-clear-btn,
+[data-theme="light"] .ct-clear-btn {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+
+[data-theme="light"] .filter-bar-card.ct-filter-enhanced .filter-clear-btn:hover,
+[data-theme="light"] .ct-clear-btn:hover {
+  background: #e2e8f0 !important;
+  color: #0f172a !important;
+}
+
+[data-theme="light"] .dataTables_wrapper .dataTables_length select {
+  background-color: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+/* =====================================================================
+   6. Distribución uniforme y textos justificados en todas las tablas
+   Evita columnas amontonadas, huecos gigantes o alineaciones mezcladas.
+   ===================================================================== */
+.table-container table.table th,
+.table-responsive > table.table th,
+#tablaMateriales th {
+  text-align: justify !important;
+  text-align-last: left !important;
+  vertical-align: middle !important;
+}
+
+.table-container table.table td,
+.table-responsive > table.table td,
+#tablaMateriales td {
+  text-align: justify !important;
+  text-align-last: left !important;
+  vertical-align: middle !important;
+}
+
+/* Estados vacíos en tablas: siempre centrados globalmente */
+.table-container table.table td[colspan],
+.table-responsive > table.table td[colspan],
+#tablaMateriales td[colspan],
+.table-container table.table td.dataTables_empty,
+.table-responsive > table.table td.dataTables_empty {
+  text-align: center !important;
+  text-align-last: center !important;
+}
+
+.table-container table.table td[colspan] > *,
+.table-responsive > table.table td[colspan] > *,
+#tablaMateriales td[colspan] > * {
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center !important;
+  text-align-last: center !important;
+}
+
+.table-container table.table td .d-flex,
+.table-responsive > table.table td .d-flex,
+#tablaMateriales td .d-flex {
+  justify-content: flex-start !important;
+}
+
+.table-container table.table td .rounded-circle.d-flex,
+.table-responsive > table.table td .rounded-circle.d-flex,
+#tablaMateriales td .rounded-circle.d-flex {
+  justify-content: center !important;
+  align-items: center !important;
+}
+
+@media (min-width: 992px) {
+  .table-container table.table:not(#tablaMateriales):not(.ct-table-auto),
+  .table-responsive > table.table:not(#tablaMateriales):not(.ct-table-auto) {
+    table-layout: auto !important;
+    width: 100% !important;
+  }
+
+  .table-container table.table:not(#tablaMateriales):not(.ct-table-auto) > thead > tr > th,
+  .table-responsive > table.table:not(#tablaMateriales):not(.ct-table-auto) > thead > tr > th {
+    width: auto !important;
+    min-width: 5rem !important;
+    max-width: none !important;
+    padding: 0.9rem 1rem !important;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+  }
+
+  .table-container table.table:not(#tablaMateriales):not(.ct-table-auto) > tbody > tr > td,
+  .table-responsive > table.table:not(#tablaMateriales):not(.ct-table-auto) > tbody > tr > td {
+    width: auto !important;
+    min-width: 5rem !important;
+    padding: 0.9rem 1rem !important;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    vertical-align: middle;
+  }
+
+  .table-container table.table:not(#tablaMateriales):not(.ct-table-auto) > tbody > tr > td:last-child,
+  .table-responsive > table.table:not(#tablaMateriales):not(.ct-table-auto) > tbody > tr > td:last-child {
+    min-width: 7rem !important;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .table-container table.table:not(#tablaMateriales),
+  .table-responsive > table.table:not(#tablaMateriales) {
+    table-layout: auto !important;
+  }
+}
+
+/* El ancho útil del panel determina cuántos campos caben, incluso con zoom. */
+.main-content .filter-bar-card.ct-filter-enhanced {
+  width: 100% !important;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0 0 1rem !important;
+  padding: clamp(.75rem, 1.4vw, 1rem) !important;
+  box-sizing: border-box;
+  box-shadow: none !important;
+  border-radius: .8rem !important;
+}
+
+.main-content .materiales-filter-bar {
+  width: 100%;
+  min-width: 0;
+  padding: 0 !important;
+}
+
+.main-content :is(.table-container.p-0, .auditoria-table-card, .payments-list,
+  .supplier-panel, .card-body.p-0, .u-inline-ab87d0b2ff) > .filter-bar-card.ct-filter-enhanced {
+  margin: 0 !important;
+  border-radius: 0 !important;
+  border-width: 0 0 1px !important;
+}
+
+.main-content :is(.filter-bar-card.ct-filter-form, .filter-bar-card .ct-filter-form) {
+  display: flex !important;
+  flex-flow: row wrap !important;
+  align-items: end !important;
+  gap: .875rem .75rem !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  max-width: 100%;
+  --bs-gutter-x: 0;
+  --bs-gutter-y: 0;
+}
+
+.main-content .filter-bar-card .ct-filter-form {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.ct-filter-enhanced .ct-filter-grid {
+  display: contents !important;
+}
+
+.ct-filter-enhanced .ct-filter-field {
+  flex: 1 1 12.5rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.ct-filter-enhanced .ct-filter-pair {
+  display: flex;
+  align-items: end;
+  flex: 2 1 25.75rem;
+  flex-wrap: wrap;
+  gap: .875rem .75rem;
+  min-width: 0;
+}
+
+.ct-filter-pair .ct-filter-field {
+  flex-basis: 10.5rem;
+}
+
+.ct-filter-enhanced .ct-filter-caption {
+  display: block;
+  margin: 0 0 .35rem !important;
+  color: var(--color-text, #e2e8f0);
+  font-size: .875rem !important;
+  font-weight: 650;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.main-content .ct-filter-field .ct-field-box > :is(.form-control, .form-select, .app-select),
+.main-content .ct-filter-field .ct-field-box > .app-select > summary {
+  min-width: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: 2.75rem !important;
+  height: 2.75rem !important;
+  margin: 0 !important;
+  border-radius: .65rem !important;
+  font-size: .9rem !important;
+}
+
+.main-content .ct-filter-field .ct-field-box > :is(input, select),
+.main-content .ct-filter-field .ct-field-box > .app-select > summary {
+  padding-inline-start: 2.2rem !important;
+}
+
+.ct-filter-field .ct-field-box > input::placeholder {
+  text-overflow: ellipsis;
+}
+
+.ct-filter-enhanced .ct-filter-actions {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: end;
+  gap: .5rem;
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0 0 0 auto !important;
+  padding: 0 !important;
+}
+
+.ayuda-search-box.ct-filter-enhanced {
+  display: block;
+}
+
+.ct-filter-enhanced .ct-filter-actions .ct-filter-button {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  width: auto !important;
+  min-width: 0 !important;
+  min-height: 2.75rem !important;
+  height: auto !important;
+  padding: .45rem .7rem !important;
+  border-radius: 10px !important;
+  font-size: 0.85rem !important;
+  font-weight: 650;
+  white-space: normal !important;
+  text-decoration: none;
+}
+
+.ct-filter-enhanced .ct-filter-actions .ct-filter-button--apply {
+  color: #fff !important;
+  background: #1d4ed8 !important;
+  border: 1px solid #1d4ed8 !important;
+}
+
+.ct-filter-enhanced .ct-filter-actions .ct-filter-button--apply:hover {
+  background: #1e40af !important;
+}
+
+.ct-filter-enhanced .ct-filter-actions .has-active-filters {
+  box-shadow: inset 0 0 0 1px #3b82f6;
+}
+
+.ct-filter-enhanced .ct-filter-button:focus-visible {
+  outline: 2px solid var(--color-text, #fff);
+  outline-offset: 2px;
+}
+
+@media (max-width: 575.98px) {
+  .ct-filter-enhanced .ct-filter-actions {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  .ct-filter-enhanced .ct-filter-actions .ct-filter-button {
+    flex: 1 1 6.5rem;
+    padding-inline: .5rem !important;
+  }
+}
+
+/* =====================================================================
+   Paginación AJAX ligera en servidor (.ct-ajax-pagination)
+   ===================================================================== */
+.ct-ajax-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.85rem 1.25rem;
+    border-top: 1px solid rgba(148, 163, 184, 0.16);
+    background: transparent;
+}
+
+.ct-ajax-pagination__info {
+    font-size: 0.82rem;
+    color: var(--color-text-muted, #94a3b8);
+}
+
+.ct-ajax-pagination__info strong {
+    color: var(--color-text, #f8fafc);
+    font-weight: 700;
+}
+
+.ct-ajax-pagination__nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+}
+
+.ct-ajax-page-link {
+    min-width: 34px;
+    height: 34px;
+    padding: 0 0.55rem;
+    border-radius: 9px;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    background: rgba(15, 23, 42, 0.45);
+    color: #cbd5e1;
+    font-size: 0.82rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.ct-ajax-page-link:hover:not(:disabled):not(.is-active) {
+    background: rgba(59, 130, 246, 0.18);
+    border-color: #3b82f6;
+    color: #ffffff;
+}
+
+.ct-ajax-page-link.is-active {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #ffffff;
+    box-shadow: 0 2px 10px rgba(37, 99, 235, 0.35);
+}
+
+.ct-ajax-page-link.is-disabled,
+.ct-ajax-page-link:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.ct-ajax-page-ellipsis {
+    color: #94a3b8;
+    padding: 0 0.25rem;
+    font-size: 0.85rem;
+}
+
+[data-theme="light"] .ct-ajax-pagination {
+    border-top-color: #e2e8f0;
+}
+
+[data-theme="light"] .ct-ajax-pagination__info {
+    color: #475569;
+}
+
+[data-theme="light"] .ct-ajax-pagination__info strong {
+    color: #0f172a;
+}
+
+[data-theme="light"] .ct-ajax-page-link {
+    background: #ffffff;
+    border-color: #cbd5e1;
+    color: #1e293b;
+}
+
+[data-theme="light"] .ct-ajax-page-link:hover:not(:disabled):not(.is-active) {
+    background: #eff6ff;
+    border-color: #2563eb;
+    color: #1d4ed8;
+}
+
+[data-theme="accessibility"] .ct-ajax-page-link {
+    background: #000000 !important;
+    border: 2px solid #ffffff !important;
+    color: #ffffff !important;
+}
+
+[data-theme="accessibility"] .ct-ajax-page-link.is-active {
+    background: #ffd600 !important;
+    border-color: #ffd600 !important;
+    color: #000000 !important;
+}

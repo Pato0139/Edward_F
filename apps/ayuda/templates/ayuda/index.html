@@ -1,0 +1,465 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Centro de Ayuda - ConstruTrans{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/ayuda/ayuda.css' %}?v=3.5">
+{% endblock %}
+
+{% block content %}
+<div class="ayuda-page">
+    <!-- Hero principal con buscador instantáneo -->
+    <section class="ayuda-hero" data-aos="fade-down">
+        <div class="ayuda-hero__glow ayuda-hero__glow--blue" aria-hidden="true"></div>
+        <div class="ayuda-hero__glow ayuda-hero__glow--gold" aria-hidden="true"></div>
+        <div class="ayuda-hero__content">
+            <span class="ayuda-hero__badge">
+                <i class="bi bi-life-preserver"></i> Centro de Ayuda · Constru-Trans
+            </span>
+            <h1 class="ayuda-hero__title">¿En qué podemos ayudarte hoy?</h1>
+            <p class="ayuda-hero__subtitle">
+                Encuentra guías rápidas, descarga el manual de tu rol y resuelve dudas frecuentes sobre la plataforma.
+            </p>
+
+            <form id="ayudaSearchForm" method="get" action="{% url 'ayuda:index' %}"
+                class="ayuda-search-box" role="search">
+                <label class="ayuda-search-box__label" for="ayudaSearchInput">Buscar en la ayuda</label>
+                <div class="ayuda-search-box__field">
+                    <i class="bi bi-search ayuda-search-box__icon" aria-hidden="true"></i>
+                    <input
+                        type="text"
+                        name="q"
+                        id="ayudaSearchInput"
+                        value="{{ query_inicial|default:'' }}"
+                        class="ayuda-search-box__input form-control"
+                        placeholder="Ej. pedidos, pagos o vehículos"
+                        autocomplete="off"
+                    >
+                    <button type="button" id="ayudaSearchClear" class="ayuda-search-box__clear d-none" aria-label="Limpiar búsqueda" title="Limpiar búsqueda">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+                <button type="submit" id="ayudaSearchSubmit" class="ayuda-search-box__submit" aria-label="Buscar">
+                    Buscar
+                </button>
+            </form>
+
+            <div class="ayuda-quick-tags">
+                <span class="ayuda-quick-tags__label">Temas rápidos</span>
+                <button type="button" class="ayuda-tag-btn" data-query="pedidos">Pedidos</button>
+                <button type="button" class="ayuda-tag-btn" data-query="pagos">Pagos</button>
+                <button type="button" class="ayuda-tag-btn" data-query="vehículos">Vehículos</button>
+                <button type="button" class="ayuda-tag-btn" data-query="filtros">Filtros</button>
+                <button type="button" class="ayuda-tag-btn" data-query="nube">Nube y Local</button>
+            </div>
+
+            <!-- Panel instantáneo de resultados de búsqueda -->
+            <div id="ayudaSearchResultsPanel" class="ayuda-search-results d-none" aria-live="polite">
+                <div class="ayuda-search-results__header">
+                    <span id="ayudaSearchResultsCount" class="ayuda-search-results__count"></span>
+                    <button type="button" id="ayudaSearchResultsReset" class="ayuda-search-results__reset">
+                        Mostrar todo
+                    </button>
+                </div>
+                <div id="ayudaSearchResultsList" class="ayuda-search-results__list"></div>
+            </div>
+
+            <!-- Índice de guías para el buscador instantáneo -->
+            <div id="ayudaGuidesIndex" class="d-none" aria-hidden="true">
+                {% for g in guias_busqueda %}
+                <a
+                    class="ayuda-guide-index-item"
+                    href="{% url 'ayuda:detalle_guia' g.id %}"
+                    data-title="{{ g.titulo }}"
+                    data-category="{{ g.categoria.nombre|default:'Guía' }}"
+                    data-keywords="{{ g.titulo }} {{ g.descripcion }} {{ g.categoria.nombre|default:'' }}"
+                >{{ g.descripcion|truncatechars:140 }}</a>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <!-- Manual destacado del rol -->
+    {% if manual_rol %}
+    <section class="ayuda-manual-banner" aria-labelledby="manual-rol-title" data-aos="fade-up">
+        <div class="ayuda-manual-banner__left">
+            <div class="ayuda-icon-pill ayuda-icon-pill--gold">
+                <i class="bi bi-journal-bookmark-fill"></i>
+            </div>
+            <div>
+                <div class="ayuda-manual-banner__kicker">DOCUMENTACIÓN OFICIAL · PDF</div>
+                <h2 class="ayuda-manual-banner__title" id="manual-rol-title">{{ manual_rol.titulo }}</h2>
+                <p class="ayuda-manual-banner__desc mb-0">{{ manual_rol.descripcion }}</p>
+            </div>
+        </div>
+        <div class="ayuda-manual-banner__actions">
+            <a href="{% static manual_rol.archivo %}" class="ayuda-btn ayuda-btn--gold" download>
+                <i class="bi bi-download" aria-hidden="true"></i> Descargar manual
+            </a>
+            {% if manual_desarrollador %}
+            <a href="{% static manual_desarrollador.archivo %}" class="ayuda-btn ayuda-btn--ghost" download>
+                <i class="bi bi-code-slash" aria-hidden="true"></i> Manual del Desarrollador
+            </a>
+            {% endif %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Tarjetas de primeros pasos -->
+    <section class="ayuda-section-block" data-aos="fade-up">
+        <div class="ayuda-section-head">
+            <h3>Primeros pasos en Constru-Trans</h3>
+            <p>Conceptos esenciales para aprovechar al máximo tu panel de trabajo.</p>
+        </div>
+        <div class="row g-4" id="ayudaCardsGrid">
+            <div class="col-lg-4 ayuda-searchable" data-keywords="que es construtrans plataforma pedidos inventario compras clientes pagos facturacion entregas">
+                <article class="ayuda-feature-card">
+                    <div class="ayuda-icon-pill ayuda-icon-pill--blue">
+                        <i class="bi bi-building"></i>
+                    </div>
+                    <h4 class="ayuda-feature-card__title">¿Qué es Constru-Trans?</h4>
+                    <p class="ayuda-feature-card__text">
+                        Plataforma integral que centraliza pedidos, inventario, compras, clientes, pagos,
+                        facturación, vehículos y entregas en un solo lugar.
+                    </p>
+                </article>
+            </div>
+            <div class="col-lg-4 ayuda-searchable" data-keywords="como empezar inicio menu lateral rol administracion clientes conductores perfil">
+                <article class="ayuda-feature-card">
+                    <div class="ayuda-icon-pill ayuda-icon-pill--green">
+                        <i class="bi bi-rocket-takeoff"></i>
+                    </div>
+                    <h4 class="ayuda-feature-card__title">¿Cómo empezar?</h4>
+                    <p class="ayuda-feature-card__text">
+                        Usa el menú lateral para navegar por los módulos de tu rol. Desde el panel principal tienes
+                        accesos directos a vehículos, usuarios, pedidos y respaldo.
+                    </p>
+                </article>
+            </div>
+            <div class="col-lg-4 ayuda-searchable" data-keywords="recomendaciones buenas practicas filtros perfil entregas pagos seguridad">
+                <article class="ayuda-feature-card">
+                    <div class="ayuda-icon-pill ayuda-icon-pill--amber">
+                        <i class="bi bi-shield-check"></i>
+                    </div>
+                    <h4 class="ayuda-feature-card__title">Recomendaciones clave</h4>
+                    <p class="ayuda-feature-card__text">
+                        Mantén actualizados tus datos de perfil, utiliza los chips de acceso rápido en las tablas
+                        y verifica el estado de cada solicitud antes de despachar.
+                    </p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- Preguntas Frecuentes interactivas -->
+    <section class="ayuda-section-block" data-aos="fade-up">
+        <div class="ayuda-section-head">
+            <h3>Preguntas Frecuentes</h3>
+            <p>Respuestas rápidas a las dudas más comunes del día a día.</p>
+        </div>
+
+        <div class="ayuda-faq-list" id="ayudaFaqList">
+            <details class="ayuda-faq-item ayuda-searchable" data-keywords="nube neon local sqlite offline sincronizar celador sin internet" open>
+                <summary class="ayuda-faq-item__q">
+                    <span><i class="bi bi-cloud-check text-primary me-2"></i>¿Cómo funciona el Modo Nube y el Modo Local?</span>
+                    <i class="bi bi-chevron-down ayuda-faq-item__chev"></i>
+                </summary>
+                <div class="ayuda-faq-item__a">
+                    En <strong>Modo Nube (Neon)</strong> todos los cambios se guardan en línea y se replican automáticamente
+                    en tu base local SQLite. Si te quedas sin internet o cambias el interruptor superior a <strong>Modo Local</strong>,
+                    puedes seguir consultando y trabajando con los datos sincronizados sin interrupciones.
+                </div>
+            </details>
+
+            <details class="ayuda-faq-item ayuda-searchable" data-keywords="filtros buscar tablas estado desplegable limpiar sin recargar">
+                <summary class="ayuda-faq-item__q">
+                    <span><i class="bi bi-funnel text-warning me-2"></i>¿Cómo filtrar datos rápidamente en las tablas?</span>
+                    <i class="bi bi-chevron-down ayuda-faq-item__chev"></i>
+                </summary>
+                <div class="ayuda-faq-item__a">
+                    Usa los campos de búsqueda y el filtro desplegable de estado, que identifica cada estado con un indicador
+                    de color. En las vistas compatibles, los resultados se actualizan sin recargar toda la página. Pulsa
+                    <strong>Limpiar filtros</strong> para restablecer la vista completa.
+                </div>
+            </details>
+
+            <details class="ayuda-faq-item ayuda-searchable" data-keywords="pedidos pagos aprobar despacho comprobante facturacion">
+                <summary class="ayuda-faq-item__q">
+                    <span><i class="bi bi-receipt-cutoff text-success me-2"></i>¿Cómo se aprueba un pago y se autoriza un despacho?</span>
+                    <i class="bi bi-chevron-down ayuda-faq-item__chev"></i>
+                </summary>
+                <div class="ayuda-faq-item__a">
+                    Ingresa al módulo de <strong>Pagos</strong>, revisa el comprobante registrado por el cliente y selecciona
+                    <strong>Aprobar</strong>. Una vez aprobado, el pedido pasa automáticamente a estado
+                    <em>Autorizado para despacho</em> para asignar vehículo y conductor desde <strong>Entregas</strong>.
+                </div>
+            </details>
+
+            <details class="ayuda-faq-item ayuda-searchable" data-keywords="vehiculos flota conductores asignar entregas ruta mantenimiento">
+                <summary class="ayuda-faq-item__q">
+                    <span><i class="bi bi-truck text-info me-2"></i>¿Cómo gestionar vehículos y asignar conductores?</span>
+                    <i class="bi bi-chevron-down ayuda-faq-item__chev"></i>
+                </summary>
+                <div class="ayuda-faq-item__a">
+                    En <strong>Gestión de Vehículos</strong> puedes crear nuevas unidades, filtrar por placa, tipo o estado
+                    (<em>Disponible, En Ruta, Mantenimiento</em>) y ordenar la flota por fecha, placa o capacidad de carga.
+                </div>
+            </details>
+
+            <details class="ayuda-faq-item ayuda-searchable" data-keywords="contraseña recuperar clave perfil foto avatar cuenta usuario">
+                <summary class="ayuda-faq-item__q">
+                    <span><i class="bi bi-person-lock text-warning me-2"></i>¿Cómo actualizar mi perfil o recuperar mi contraseña?</span>
+                    <i class="bi bi-chevron-down ayuda-faq-item__chev"></i>
+                </summary>
+                <div class="ayuda-faq-item__a">
+                    Haz clic en tu avatar en la esquina superior derecha para editar tus datos o cambiar tu foto de perfil.
+                    Si olvidaste tu clave, usa la opción <strong>¿Se le olvidó la clave?</strong> en la pantalla de inicio de sesión
+                    para recibir un enlace seguro válido por 30 minutos.
+                </div>
+            </details>
+        </div>
+
+        <div id="ayudaNoResults" class="ayuda-empty-state d-none">
+            <i class="bi bi-search"></i>
+            <p class="mb-0">No encontramos temas que coincidan con tu búsqueda. Prueba con otra palabra o envíanos una sugerencia.</p>
+        </div>
+    </section>
+
+    <!-- Guías Favoritas -->
+    {% if guias_favoritas %}
+    <section class="ayuda-section-block" data-aos="fade-up">
+        <div class="ayuda-section-head">
+            <h3><i class="bi bi-star-fill text-warning me-2"></i>Guías Destacadas</h3>
+        </div>
+        <div class="row g-3">
+            {% for guia in guias_favoritas %}
+            <div class="col-md-4">
+                <a href="{% url 'ayuda:detalle_guia' guia.id %}" class="ayuda-feature-card text-decoration-none d-block h-100">
+                    <h5 class="ayuda-feature-card__title mb-1">{{ guia.titulo }}</h5>
+                    <p class="ayuda-feature-card__text small mb-0">{{ guia.categoria.nombre }}</p>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Manuales adicionales -->
+    {% if manuales %}
+    <section class="ayuda-section-block" data-aos="fade-up">
+        <div class="ayuda-section-head">
+            <h3>Manuales Adicionales</h3>
+            <p>Documentos descargables de referencia del sistema.</p>
+        </div>
+        <div class="row g-3">
+            {% for manual in manuales %}
+            <div class="col-md-4">
+                <div class="ayuda-feature-card d-flex flex-column justify-content-between h-100">
+                    <div>
+                        <h5 class="ayuda-feature-card__title mb-1">{{ manual.titulo }}</h5>
+                        <p class="ayuda-feature-card__text small mb-3">
+                            Versión {{ manual.version }} · {{ manual.fecha_publicacion|date:"d/m/Y" }}
+                        </p>
+                    </div>
+                    <a href="{{ manual.archivo.url }}" class="ayuda-btn ayuda-btn--blue w-100 justify-content-center" download>
+                        <i class="bi bi-download"></i> Descargar
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Banner final de sugerencias -->
+    <section class="ayuda-cta-banner" data-aos="fade-up">
+        <div class="ayuda-cta-banner__left">
+            <div class="ayuda-icon-pill ayuda-icon-pill--blue">
+                <i class="bi bi-chat-heart-fill"></i>
+            </div>
+            <div>
+                <h4 class="ayuda-cta-banner__title">¿Tienes una sugerencia o no encontraste lo que buscabas?</h4>
+                <p class="ayuda-cta-banner__desc mb-0">
+                    Compártenos tus ideas o reportes para seguir mejorando Constru-Trans.
+                </p>
+            </div>
+        </div>
+        <a href="{% url 'ayuda:crear_sugerencia' %}" class="ayuda-btn ayuda-btn--blue flex-shrink-0">
+            <i class="bi bi-plus-circle"></i> Enviar Sugerencia
+        </a>
+    </section>
+</div>
+
+<script>
+(function () {
+    function initAyudaSearch() {
+        const form = document.getElementById('ayudaSearchForm');
+        const input = document.getElementById('ayudaSearchInput');
+        if (!input || input.dataset.ayudaBound === '1') return;
+        input.dataset.ayudaBound = '1';
+
+        const clearBtn = document.getElementById('ayudaSearchClear');
+        const resetBtn = document.getElementById('ayudaSearchResultsReset');
+        const resultsPanel = document.getElementById('ayudaSearchResultsPanel');
+        const resultsCount = document.getElementById('ayudaSearchResultsCount');
+        const resultsList = document.getElementById('ayudaSearchResultsList');
+        const items = Array.from(document.querySelectorAll('.ayuda-searchable'));
+        const guideIndex = Array.from(document.querySelectorAll('.ayuda-guide-index-item'));
+        const noResults = document.getElementById('ayudaNoResults');
+        const tagBtns = document.querySelectorAll('.ayuda-tag-btn');
+
+        function norm(str) {
+            return (str || '')
+                .toString()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .toLowerCase()
+                .trim();
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str || '';
+            return div.innerHTML;
+        }
+
+        function filterHelp(raw, scrollToResults) {
+            const q = norm(raw);
+            if (clearBtn) clearBtn.classList.toggle('d-none', !q);
+
+            const matches = [];
+            let visibleBlocks = 0;
+
+            items.forEach((el, idx) => {
+                const haystack = norm((el.dataset.keywords || '') + ' ' + (el.textContent || ''));
+                const match = !q || haystack.includes(q);
+                el.classList.toggle('d-none', !match);
+                if (match) {
+                    visibleBlocks++;
+                    if (q) {
+                        if (el.tagName === 'DETAILS') el.open = true;
+                        const titleEl = el.querySelector('.ayuda-faq-item__q span, .ayuda-feature-card__title');
+                        const snippetEl = el.querySelector('.ayuda-faq-item__a, .ayuda-feature-card__text');
+                        matches.push({
+                            kind: el.tagName === 'DETAILS' ? 'Pregunta frecuente' : 'Primeros pasos',
+                            title: (titleEl ? titleEl.textContent : 'Tema de ayuda').trim(),
+                            snippet: (snippetEl ? snippetEl.textContent : '').trim().slice(0, 140),
+                            targetEl: el,
+                            idx: idx,
+                        });
+                    }
+                } else if (el.tagName === 'DETAILS') {
+                    el.open = false;
+                }
+            });
+
+            if (q) {
+                guideIndex.forEach((g) => {
+                    const haystack = norm((g.dataset.keywords || '') + ' ' + (g.textContent || ''));
+                    if (haystack.includes(q)) {
+                        matches.unshift({
+                            kind: 'Guía · ' + (g.dataset.category || 'Ayuda'),
+                            title: (g.dataset.title || 'Guía').trim(),
+                            snippet: (g.textContent || '').trim(),
+                            href: g.getAttribute('href'),
+                        });
+                    }
+                });
+            }
+
+            if (noResults) noResults.classList.toggle('d-none', visibleBlocks > 0 || matches.length > 0);
+
+            if (resultsPanel && resultsList && resultsCount) {
+                if (!q) {
+                    resultsPanel.classList.add('d-none');
+                    resultsList.innerHTML = '';
+                } else {
+                    resultsPanel.classList.remove('d-none');
+                    resultsCount.textContent = matches.length === 0
+                        ? 'No se encontraron resultados para «' + raw.trim() + '»'
+                        : matches.length + ' resultado' + (matches.length === 1 ? '' : 's') + ' para «' + raw.trim() + '»';
+
+                    if (matches.length === 0) {
+                        resultsList.innerHTML = '<div class="ayuda-search-results__empty">Prueba con otra palabra clave como <strong>pedidos</strong>, <strong>pagos</strong>, <strong>vehículos</strong> o <strong>nube</strong>.</div>';
+                    } else {
+                        resultsList.innerHTML = matches.slice(0, 8).map((m, i) => {
+                            if (m.href) {
+                                return '<a class="ayuda-search-result-item" href="' + escapeHtml(m.href) + '">' +
+                                    '<span class="ayuda-search-result-item__badge">' + escapeHtml(m.kind) + '</span>' +
+                                    '<strong class="ayuda-search-result-item__title">' + escapeHtml(m.title) + '</strong>' +
+                                    (m.snippet ? '<span class="ayuda-search-result-item__snippet">' + escapeHtml(m.snippet) + '</span>' : '') +
+                                '</a>';
+                            }
+                            return '<button type="button" class="ayuda-search-result-item" data-match-idx="' + i + '">' +
+                                '<span class="ayuda-search-result-item__badge">' + escapeHtml(m.kind) + '</span>' +
+                                '<strong class="ayuda-search-result-item__title">' + escapeHtml(m.title) + '</strong>' +
+                                (m.snippet ? '<span class="ayuda-search-result-item__snippet">' + escapeHtml(m.snippet) + '</span>' : '') +
+                            '</button>';
+                        }).join('');
+
+                        resultsList.querySelectorAll('button[data-match-idx]').forEach((btn) => {
+                            btn.addEventListener('click', () => {
+                                const m = matches[Number(btn.dataset.matchIdx)];
+                                if (m && m.targetEl) {
+                                    if (m.targetEl.tagName === 'DETAILS') m.targetEl.open = true;
+                                    m.targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                }
+                            });
+                        });
+                    }
+
+                    if (scrollToResults) {
+                        resultsPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    }
+                }
+            }
+        }
+
+        function resetSearch() {
+            input.value = '';
+            filterHelp('', false);
+            input.focus();
+        }
+
+        if (form) {
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                filterHelp(input.value, true);
+            });
+        }
+
+        input.addEventListener('input', () => filterHelp(input.value, false));
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                filterHelp(input.value, true);
+            } else if (e.key === 'Escape') {
+                resetSearch();
+            }
+        });
+
+        if (clearBtn) clearBtn.addEventListener('click', resetSearch);
+        if (resetBtn) resetBtn.addEventListener('click', resetSearch);
+
+        tagBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                input.value = btn.dataset.query || '';
+                filterHelp(input.value, true);
+                input.focus();
+            });
+        });
+
+        if (input.value && input.value.trim()) {
+            filterHelp(input.value, false);
+        }
+    }
+
+    initAyudaSearch();
+    if (window.AppPageLifecycle && typeof window.AppPageLifecycle.onPageLoad === 'function') {
+        window.AppPageLifecycle.onPageLoad(initAyudaSearch);
+    }
+    document.addEventListener('app:page-loaded', initAyudaSearch);
+})();
+</script>
+{% endblock %}

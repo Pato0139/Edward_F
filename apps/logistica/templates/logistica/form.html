@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% load static l10n %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/logistica/vehiculos.css' %}?v=3">
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/logistica/limites-vehiculo.js' %}?v=2"></script>
+{% endblock %}
+
+{% block title %}
+{% if action == 'crear' %}Registrar Vehículo{% else %}Editar Vehículo{% endif %} - Constru-trans
+{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="table-container p-4 p-md-5 border-0 shadow-lg u-inline-9e2d1903e2">
+            <div class="text-center mb-5">
+                <div
+                    class="bg-accent rounded-circle p-3 d-inline-flex align-items-center justify-content-center mb-3 shadow u-inline-945c5873b3">
+                    <i class="bi bi-truck text-dark fs-2"></i>
+                </div>
+                <h3 class="fw-900 text-white mb-2">
+                    {% if action == 'crear' %}Registrar Vehículo{% else %}Editar Vehículo{% endif %}
+                </h3>
+                <p class="text-muted small text-uppercase fw-700 u-inline-1ddabe40c2">
+                    Gestión de flota y transporte logístico
+                </p>
+            </div>
+
+            <form method="POST" class="vehiculo-form">
+                {% csrf_token %}
+
+                <div class="mb-4">
+                    <label class="form-label small fw-bold text-muted text-uppercase u-inline-2ecb5783f5">Placa del
+                        Vehículo</label>
+                    <input type="text" name="placa" class="form-control" placeholder="Ej: ABC123"
+                        value="{{ vehiculo.placa|default:'' }}" maxlength="8"
+                        autocapitalize="characters" aria-describedby="placa-ayuda" data-placa-vehiculo required>
+                    <div id="placa-ayuda" class="form-text">Placa de 6 caracteres. Para identificadores de 8 caracteres como MC123456, selecciona Maquinaria Amarilla.</div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="tipo-vehiculo" class="form-label small fw-bold text-muted text-uppercase u-inline-2ecb5783f5">Tipo de
+                        Vehículo</label>
+                    <select id="tipo-vehiculo" name="tipo" class="form-select" data-app-select required>
+                        <option value="">Seleccione tipo...</option>
+                        <option value="Bolqueta" {% if vehiculo.tipo == 'Bolqueta' %}selected{% endif %}>Bolqueta</option>
+                        <option value="Camión Sencillo" {% if vehiculo.tipo == 'Camión Sencillo' %}selected{% endif %}>
+                            Camión Sencillo</option>
+                        <option value="Doble Troque" {% if vehiculo.tipo == 'Doble Troque' %}selected{% endif %}>Doble
+                            Troque</option>
+                        <option value="Minitransporte" {% if vehiculo.tipo == 'Minitransporte' %}selected{% endif %}>
+                            Minitransporte</option>
+                        <option value="Turbo" {% if vehiculo.tipo == 'Turbo' %}selected{% endif %}>Turbo</option>
+                        <option value="Maquinaria Amarilla" {% if vehiculo.tipo == 'Maquinaria Amarilla' %}selected{% endif %}>Maquinaria Amarilla</option>
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <label for="marca-vehiculo" class="form-label small fw-bold text-muted text-uppercase u-inline-2ecb5783f5">Marca del
+                        Vehículo</label>
+                    <select id="marca-vehiculo" name="marca" class="form-select" data-app-select data-search-placeholder="Buscar marca" required>
+                        <option value="">Seleccione marca...</option>
+                        {% for marca in marcas %}
+                        <option value="{{ marca }}" {% if vehiculo.marca == marca %}selected{% endif %}>{{ marca }}</option>
+                        {% endfor %}
+                        {% if vehiculo.marca and vehiculo.marca not in marcas %}
+                        <option value="{{ vehiculo.marca }}" selected>{{ vehiculo.marca }}</option>
+                        {% endif %}
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label small fw-bold text-muted text-uppercase u-inline-2ecb5783f5">Modelo del
+                        Vehículo</label>
+                    <input type="text" name="modelo" class="form-control" placeholder="Ej: Hilux"
+                        maxlength="8"
+                        pattern="[A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ\s\-#\/.,°]*" title="Sin símbolos (solo letras, números y - # / . , )" oninput="this.value = this.value.replace(/[^A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ\s\-#\/.,°]/g, '')"
+                        value="{{ vehiculo.modelo|default:'' }}">
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label small fw-bold text-muted text-uppercase u-inline-2ecb5783f5">Capacidad de
+                        Carga (Ton)</label>
+                    <input type="number" min="{% if action == 'editar' and vehiculo.capacidad < 5 %}{{ vehiculo.capacidad|unlocalize }}{% else %}5{% endif %}"
+                        max="{% if vehiculo.capacidad > 50 %}{{ vehiculo.capacidad|unlocalize }}{% else %}50{% endif %}"
+                        step="0.01" name="capacidad" class="form-control" inputmode="decimal"
+                        data-capacidad-vehiculo placeholder="Ej: 5" value="{{ vehiculo.capacidad|unlocalize|default:'' }}" required>
+                    <div class="form-text mt-2">De 5 a 50 toneladas para nuevos vehículos.</div>
+                </div>
+
+                {% if action == 'editar' %}
+                <div class="mb-5">
+                    <label for="estado-vehiculo" class="form-label small fw-bold text-muted text-uppercase u-inline-2ecb5783f5">Estado
+                        Operativo</label>
+                    <select id="estado-vehiculo" name="estado" class="form-select" data-app-select required>
+                        <option value="disponible" {% if vehiculo.estado == 'disponible' %}selected{% endif %}>Disponible
+                        </option>
+                        {% if vehiculo.estado == 'en_ruta' %}
+                        <option value="en_ruta" selected>En Ruta</option>
+                        {% endif %}
+                        <option value="mantenimiento" {% if vehiculo.estado == 'mantenimiento' %}selected{% endif %}>En
+                            Mantenimiento</option>
+                    </select>
+                    <div class="form-text">El estado En ruta se activa al iniciar una entrega.</div>
+                </div>
+                {% endif %}
+
+                <div class="mb-4">
+                    <label id="conductor-label" for="conductor-vehiculo" class="form-label small fw-bold text-muted text-uppercase u-inline-2ecb5783f5">Conductor
+                        Asignado</label>
+                        {% with conductor_actual=vehiculo.conductor_actual %}
+                        <select id="conductor-vehiculo" name="conductor" class="form-select"
+                                data-app-select data-search-placeholder="Buscar por nombre o documento">
+                            <option value="" data-nombre="Sin asignar">Sin asignar</option>
+                            {% for cond in conductores %}
+                            {% with perfil=cond.usuario|default:cond %}
+                            <option value="{{ perfil.pk }}" data-nombre="{{ perfil.nombre_mostrar }}"
+                                    data-documento="{{ perfil.documento }}"
+                                    {% if conductor_actual.pk == perfil.pk %}selected{% endif %}>
+                                {{ perfil.nombre_mostrar }} · {{ perfil.documento }}
+                            </option>
+                            {% endwith %}
+                            {% endfor %}
+                        </select>
+                        {% endwith %}
+                    <div class="form-text small mt-2">
+                        Puedes elegir un conductor disponible o conservar la asignación actual.
+                    </div>
+                </div>
+
+                <div class="d-grid gap-3 mt-4">
+                    <button type="submit"
+                        class="btn btn-gold rounded-pill py-3 fw-900 shadow-sm text-uppercase u-inline-2ecb5783f5"
+                        aria-label="Enviar formulario" data-tooltip="Enviar formulario" title="Enviar formulario">
+                        <i class="bi bi-check2-circle me-2"></i> {% if action == 'crear' %}Registrar Vehículo{% else %}Actualizar Vehículo{% endif %}
+                    </button>
+                    <a href="{% url 'logistica:lista_vehiculos' %}"
+                        class="btn btn-outline-light rounded-pill py-2 opacity-75 hover-opacity-100" aria-label="Volver"
+                        data-tooltip="Volver" title="Volver">
+                        <i class="bi bi-arrow-left me-2"></i> Cancelar y Volver
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .fw-900 {
+        font-weight: 900;
+    }
+
+    .fw-800 {
+        font-weight: 800;
+    }
+
+    .text-accent {
+        color: var(--color-accent) !important;
+    }
+
+    .bg-accent {
+        background-color: var(--color-accent) !important;
+    }
+
+    .btn-gold {
+        background: var(--color-accent);
+        color: #000;
+        border: none;
+        transition: all 0.3s ease;
+    }
+
+    .btn-gold:hover {
+        background: #d68910;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(243, 156, 18, 0.3);
+    }
+
+    .hover-opacity-100:hover {
+        opacity: 1 !important;
+    }
+</style>
+
+{% endblock %}

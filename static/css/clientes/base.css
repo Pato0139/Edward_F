@@ -1,0 +1,29 @@
+
+/* El tema, las superficies y los controles se definen en ../base.css.
+   Este archivo conserva únicamente ajustes propios del panel de clientes. */
+
+.dropdown-menu {
+    z-index: 2050 !important;
+}
+
+[data-daltonism="protanopia"] {
+    filter: url(#protanopia-filter);
+}
+[data-daltonism="deuteranopia"] {
+    filter: url(#deuteranopia-filter);
+}
+[data-daltonism="tritanopia"] {
+    filter: url(#tritanopia-filter);
+}
+[data-daltonism="achromatopsia"] {
+    filter: grayscale(100%);
+}
+[data-daltonism="none"] {
+    filter: none;
+}
+
+/* Los tamaños de fuente se unifican globalmente desde ../base.css */
+
+.main-content {
+    min-height: 100vh;
+}

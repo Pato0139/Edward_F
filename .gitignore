@@ -1,0 +1,93 @@
+# --- Secretos y entornos (NUNCA subir) ---
+.env
+.env.*
+!.env.example
+.env.local
+.env.*.local
+.env.production
+.env.staging
+neon-repo/
+temp_neon_repo/
+Neon/
+
+# --- Bases de datos locales ---
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3.backup
+*.offline-ready
+db.sqlite3.broken-*
+db_backup.json
+backups/*.sql
+backups/*.dump
+backups/*.json
+backups/*.zip
+backups/*.sqlite3
+backups/.ultimo_backup
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.Python
+venv/
+env/
+.venv/
+ENV/
+.venv-*/
+
+# --- Django ---
+*.log
+local_settings.py
+staticfiles/
+collected_static/
+*.djcache
+cache/
+
+# --- Media: se ignora todo salvo las imágenes de perfil ---
+media/*
+!media/.gitkeep
+!media/perfiles/
+!media/perfiles/**
+
+# --- IDEs / SO ---
+.vscode/
+.idea/
+pyrightconfig.json
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# --- Pruebas y cobertura ---
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# --- Docker ---
+docker-compose.override.yml
+
+# --- Archivos locales sueltos ---
+test_db.py
+list_tables.py
+integrar_ramas.bat
+
+
+cache/
+media/chroma_constru_trans/
+
+# Temporary reorg scripts
+_core_old/
+_fix_relaciones.py
+_reorganizar.py
+
+# Archivos comprimidos y paquetes locales
+*.zip
+coord/
+
+# Datos exclusivos de la copia demo
+*.sqlite3*
+/media/
+/backups/

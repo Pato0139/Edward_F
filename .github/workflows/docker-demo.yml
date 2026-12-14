@@ -1,0 +1,27 @@
+name: Docker demo
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construir imagen y comprobar el arranque
+        run: |
+          docker compose up -d --build
+          for intento in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:8000/demo-version/ && curl --fail --silent http://127.0.0.1:8000/ --output /dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker compose logs --no-color web
+          exit 1
+      - name: Detener contenedores
+        if: always()
+        run: docker compose down

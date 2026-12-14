@@ -1,0 +1,720 @@
+
+.pedido-form-card {
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 32px;
+}
+
+.pedido-icon-circle {
+    width: 70px;
+    height: 70px;
+}
+
+.pedido-subtitle {
+    letter-spacing: 2px;
+}
+
+.pedido-section {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.pedido-section-label,
+.pedido-total-label {
+    letter-spacing: 1px;
+}
+
+.pedido-material-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: .75rem;
+}
+.pedido-material-controls .material-picker { position: relative; flex: 4 1 17rem; min-width: 0; }
+.pedido-material-controls .pedido-quantity {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .6rem;
+    flex: 1 1 17rem;
+    min-width: 0;
+}
+.pedido-quantity .pedido-quantity-stepper { grid-template-columns: 44px minmax(0, 1fr) 44px; }
+.pedido-quantity .quantity-stepper__input { width: 100%; padding-inline: .1rem !important; }
+.pedido-quantity .pedido-add-material-btn { padding-inline: .8rem; }
+.material-picker-control { position: relative; }
+.material-search { padding-right: 2.75rem !important; }
+.material-picker-control::after {
+    content: "";
+    position: absolute;
+    right: 1.15rem;
+    top: 1.25rem;
+    width: .55rem;
+    height: .55rem;
+    border-right: 2px solid #94a3b8;
+    border-bottom: 2px solid #94a3b8;
+    transform: rotate(45deg);
+    pointer-events: none;
+}
+.material-options {
+    container: material-list / inline-size;
+    position: absolute;
+    z-index: 30;
+    top: calc(100% + .45rem);
+    left: 0;
+    right: 0;
+    max-height: 19rem;
+    overflow-y: auto;
+    padding: .4rem;
+    border: 1px solid rgba(148, 163, 184, .28);
+    border-radius: 1rem;
+    background: #171d29;
+    box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, .48);
+}
+.material-option {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: .4rem .8rem;
+    width: 100%;
+    padding: .75rem .8rem;
+    border: 0;
+    border-radius: .7rem;
+    background: transparent;
+    color: #e2e8f0;
+    text-align: left;
+}
+.material-option:hover,
+.material-option:focus-visible { background: rgba(37, 99, 235, .2); outline: none; }
+.material-option__details { min-width: 0; overflow-wrap: anywhere; }
+.material-option > .material-stock-badge { justify-self: start; }
+
+/* Todas las opciones cambian de distribución juntas según el ancho de la lista. */
+@container material-list (min-width: 27rem) {
+    .material-option { grid-template-columns: minmax(0, 1fr) 50%; }
+    .material-option > .material-stock-badge {
+        justify-self: end;
+        text-align: center;
+    }
+}
+.material-option__name {
+    display: block;
+    color: #f8fafc;
+    font-weight: 700;
+    white-space: normal;
+}
+.material-option__price { display: block; margin-top: .2rem; color: #aab6c8; font-size: .82rem; }
+.material-stock-badge {
+    align-self: center;
+    padding: .35rem .55rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: var(--type-caption);
+    font-weight: 800;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.stock-state--sufficient { color: #86efac; background: rgba(34, 197, 94, .12); border-color: rgba(34, 197, 94, .28); }
+.stock-state--low { color: #fde68a; background: rgba(234, 179, 8, .13); border-color: rgba(234, 179, 8, .3); }
+.stock-state--critical { color: #fca5a5; background: rgba(239, 68, 68, .13); border-color: rgba(239, 68, 68, .3); }
+.stock-state--empty { color: #cbd5e1; background: rgba(148, 163, 184, .13); border-color: rgba(148, 163, 184, .25); }
+.material-stock-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    padding: .65rem .8rem;
+    border: 1px solid rgba(148, 163, 184, .18);
+    border-radius: .85rem;
+    background: rgba(15, 23, 42, .45);
+    color: #cbd5e1;
+    font-size: .82rem;
+}
+.material-options__empty { padding: .9rem; color: #94a3b8; font-size: .85rem; text-align: center; }
+
+.pedido-alert-error {
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+}
+
+.pedido-total-box {
+    background: rgba(243, 156, 18, 0.08);
+    border: 1px solid rgba(243, 156, 18, 0.15);
+}
+
+.pedido-total-value {
+    font-size: 2rem;
+    letter-spacing: -1px;
+}
+
+.pedido-shipping-row {
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    gap: 0.75rem;
+}
+
+.pedido-shipping-label {
+    letter-spacing: 0.8px;
+}
+
+.pedido-shipping-note {
+    color: #94a3b8;
+    font-size: var(--type-caption);
+    margin-top: 0.15rem;
+}
+
+.pedido-shipping-value {
+    font-size: 1.15rem;
+    color: #f8fafc;
+    white-space: nowrap;
+}
+
+.pedido-shipping-value.is-free {
+    color: #4ade80;
+}
+
+.pedido-minimo-alerta {
+    display: flex;
+    align-items: center;
+    padding: 0.7rem 0.9rem;
+    border-radius: 0.85rem;
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    background: rgba(239, 68, 68, 0.12);
+    color: #fca5a5;
+    font-size: 0.84rem;
+    font-weight: 600;
+}
+
+.pedido-submit-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none !important;
+    box-shadow: none !important;
+}
+
+.pedido-input-label {
+    font-size: var(--type-caption);
+    letter-spacing: 0.5px;
+}
+
+.pedido-input-icon,
+.pedido-input-bg {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.pedido-input-icon {
+    color: var(--color-accent);
+}
+
+.quantity-stepper {
+    display: grid;
+    grid-template-columns: 46px minmax(56px, 1fr) 46px;
+    align-items: stretch;
+    min-height: 48px;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 999px;
+    background: rgba(255,255,255,0.05);
+    overflow: hidden;
+}
+
+.quantity-stepper__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    background: transparent;
+    color: var(--color-accent);
+    font-weight: 900;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.quantity-stepper__btn:hover,
+.quantity-stepper__btn:focus-visible {
+    background: var(--color-accent);
+    color: #111827;
+    outline: none;
+}
+
+.quantity-stepper__input {
+    min-width: 0;
+    border: 0 !important;
+    border-left: 1px solid rgba(255,255,255,0.08) !important;
+    border-right: 1px solid rgba(255,255,255,0.08) !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: #fff !important;
+    text-align: center;
+    font-weight: 800;
+    padding: 0 0.5rem !important;
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+
+.quantity-stepper__input::-webkit-outer-spin-button,
+.quantity-stepper__input::-webkit-inner-spin-button {
+    margin: 0;
+    -webkit-appearance: none;
+}
+
+.pedido-quantity-stepper {
+    height: 50px;
+}
+
+.pedido-add-material-btn {
+    height: 50px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pedido-picker-wrapper {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+}
+
+#fecha_entrega_text[readonly] { cursor: pointer; }
+.entrega-dialog {
+    margin: auto;
+    width: min(25rem, calc(100% - 1.5rem));
+    max-height: 90dvh;
+    padding: 0;
+    border: 1px solid var(--color-border);
+    border-radius: 1rem;
+    background: var(--card-bg);
+    color: var(--color-text);
+    box-shadow: 0 1rem 3rem #0003;
+}
+.entrega-dialog::backdrop { background: rgb(8 17 35 / 55%); }
+.entrega-dialog form { display: grid; gap: 1rem; padding: 1rem; }
+.entrega-dialog label { min-width: 0; font-weight: 600; }
+.entrega-dialog input { width: 100%; min-width: 0; min-height: 44px; }
+.entrega-dialog .btn:not(.btn-gold) { color: inherit; }
+.entrega-dialog .btn:not(.btn-gold):hover { background: var(--item-bg); }
+.entrega-dialog .btn { min-height: 44px; }
+
+.pedido-submit-btn {
+    letter-spacing: 1px;
+}
+
+.material-badge {
+    background-color: #FF8C00 !important;
+    color: #000000 !important;
+    font-weight: 800;
+}
+
+.fw-900 { font-weight: 900; }
+.fw-800 { font-weight: 800; }
+.fw-700 { font-weight: 700; }
+.fw-600 { font-weight: 600; }
+
+.text-accent { color: var(--color-accent) !important; }
+.bg-accent { background-color: var(--color-accent) !important; }
+.border-white-10 { border-color: rgba(255, 255, 255, 0.1) !important; }
+
+.form-control,
+.form-select {
+    background: rgba(255,255,255,0.03) !important;
+    border: 1px solid rgba(255,255,255,0.08) !important;
+    padding: 12px 20px !important;
+    color: white !important;
+    border-radius: 12px !important;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--color-accent) !important;
+    box-shadow: 0 0 15px rgba(243, 156, 18, 0.1) !important;
+    background: rgba(255,255,255,0.05) !important;
+}
+
+.btn-gold {
+    background: var(--color-accent);
+    color: #000;
+    border: none;
+    transition: all 0.3s ease;
+}
+
+.btn-gold:hover {
+    background: #d68910;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(243, 156, 18, 0.3);
+}
+
+.pedido-cancel-btn,
+.btn-secondary-cta {
+    color: #f8fafc !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(255, 255, 255, 0.35) !important;
+    font-weight: 700 !important;
+    transition: all 0.25s ease;
+}
+
+.pedido-cancel-btn:hover,
+.btn-secondary-cta:hover {
+    color: #ffffff !important;
+    background: rgba(255, 255, 255, 0.18) !important;
+    border-color: rgba(255, 255, 255, 0.65) !important;
+}
+
+.material-item {
+    transition: all 0.2s ease;
+}
+
+.material-item:hover {
+    background: rgba(255, 255, 255, 0.02);
+}
+
+/* El formulario de pedidos usa superficies claras cuando está activo el tema claro. */
+[data-theme="light"] .pedido-form-card {
+    background: #fff !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, .08) !important;
+}
+[data-theme="light"] .pedido-section {
+    background: #f8fafc !important;
+    border-color: #cbd5e1 !important;
+}
+[data-theme="light"] .material-options { background: #fff; border-color: #cbd5e1; box-shadow: 0 1rem 2rem rgba(15, 23, 42, .16); }
+[data-theme="light"] .material-option { color: #334155; }
+[data-theme="light"] .material-option:hover,
+[data-theme="light"] .material-option:focus-visible { background: #eff6ff; }
+[data-theme="light"] .material-option__name { color: #0f172a; }
+[data-theme="light"] .material-option__price { color: #64748b; }
+[data-theme="light"] .stock-state--sufficient { color: #065f46; background: #d1fae5; border-color: #16a374; }
+[data-theme="light"] .stock-state--low { color: #854d0e; background: #fef3c7; border-color: #ca8304; }
+[data-theme="light"] .stock-state--critical { color: #991b1b; background: #fee2e2; border-color: #dc5252; }
+[data-theme="light"] .stock-state--empty { color: #334155; background: #e2e8f0; border-color: #94a3b8; }
+[data-theme="light"] .material-stock-summary { background: #f8fafc; border-color: #cbd5e1; color: #475569; }
+[data-theme="light"] .pedido-total-box {
+    background: #fffbeb !important;
+    border-color: #fcd34d !important;
+}
+[data-theme="light"] .pedido-shipping-row {
+    border-top-color: rgba(180, 83, 9, 0.18);
+}
+[data-theme="light"] .pedido-shipping-note {
+    color: #64748b;
+}
+[data-theme="light"] .pedido-shipping-value {
+    color: #0f172a;
+}
+[data-theme="light"] .pedido-shipping-value.is-free {
+    color: #15803d;
+}
+[data-theme="light"] .pedido-minimo-alerta {
+    background: #fef2f2;
+    border-color: #fca5a5;
+    color: #b91c1c;
+}
+[data-theme="light"] .pedido-input-icon,
+[data-theme="light"] .pedido-input-bg,
+[data-theme="light"] .form-control,
+[data-theme="light"] .form-select {
+    background: #fff !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+}
+[data-theme="light"] .form-control::placeholder { color: #64748b !important; opacity: 1; }
+[data-theme="light"] .pedido-input-icon { color: #b45309 !important; }
+[data-theme="light"] .pedido-section .text-white,
+[data-theme="light"] .pedido-section .text-white-50,
+[data-theme="light"] .pedido-form-card .text-white,
+[data-theme="light"] .pedido-form-card .text-white-50 {
+    color: #334155 !important;
+}
+[data-theme="light"] .pedido-form-card .text-muted,
+[data-theme="light"] .pedido-form-card .form-text { color: #64748b !important; }
+[data-theme="light"] .quantity-stepper {
+    background: #fff;
+    border-color: #cbd5e1;
+}
+[data-theme="light"] .quantity-stepper__input {
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+}
+[data-theme="light"] .quantity-stepper__btn { color: #b45309; }
+[data-theme="light"] .quantity-stepper__btn:hover,
+[data-theme="light"] .quantity-stepper__btn:focus-visible { color: #fff; }
+[data-theme="light"] .pedido-cancel-btn,
+[data-theme="light"] .btn-secondary-cta {
+    color: #334155 !important;
+    background: #f1f5f9 !important;
+    border-color: #cbd5e1 !important;
+}
+[data-theme="light"] .pedido-cancel-btn:hover,
+[data-theme="light"] .btn-secondary-cta:hover {
+    color: #0f172a !important;
+    background: #e2e8f0 !important;
+    border-color: #94a3b8 !important;
+}
+[data-theme="light"] .material-item:hover { background: #f1f5f9; }
+
+@media (max-width: 575.98px) {
+    .pedido-form-card { padding: 1rem !important; border-radius: 1.25rem !important; }
+    .pedido-form-card > .text-center { margin-bottom: 1.5rem !important; }
+    .pedido-section { padding: .9rem !important; border-radius: 1rem !important; }
+    .pedido-section-label { display: block; line-height: 1.4; }
+    .material-search { min-height: 2.8rem; padding: .65rem 2.5rem .65rem .85rem !important; font-size: .88rem; }
+    .material-picker-control::after { top: 1.05rem; right: .95rem; }
+    .material-options { max-height: min(48vh, 17rem); padding: .3rem; border-radius: .85rem; }
+    .material-option { gap: .35rem; padding: .65rem .7rem; }
+    .material-option__price { margin-top: .15rem; font-size: var(--type-caption); }
+    .material-stock-summary { padding: .55rem .65rem; font-size: var(--type-caption); }
+    .pedido-total-box { padding: .9rem !important; border-radius: 1rem !important; }
+    .pedido-total-box > .d-flex { gap: .4rem; }
+    .pedido-total-label { max-width: 62%; line-height: 1.35; font-size: var(--type-caption); }
+    .pedido-total-value { font-size: 1.35rem; white-space: nowrap; }
+    .table-responsive { margin-right: -.25rem; margin-left: -.25rem; }
+    #tabla-materiales { min-width: 560px; }
+}
+
+@media (max-width: 359.98px) {
+    .pedido-form-card { padding: .75rem !important; }
+    .pedido-section { padding: .7rem !important; }
+    .pedido-total-label { max-width: 58%; font-size: var(--type-caption); }
+    .pedido-total-value { font-size: 1.2rem; }
+    .material-stock-badge { padding: .3rem .45rem; }
+}
+
+
+/* Selector interactivo de dirección en mapa (Leaflet + OpenStreetMap) */
+.pedido-direccion-group {
+    border-radius: var(--radius-md, 10px);
+    overflow: hidden;
+    background: transparent;
+    border: none;
+    transition: box-shadow 0.2s ease;
+}
+
+.pedido-direccion-group:focus-within {
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.16);
+}
+
+.pedido-direccion-group .pedido-input-icon {
+    cursor: pointer;
+    border-radius: var(--radius-md, 10px) 0 0 var(--radius-md, 10px) !important;
+}
+
+.pedido-direccion-group .pedido-input-bg {
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+.pedido-map-trigger-btn {
+    border: 1px solid rgba(245, 158, 11, 0.35) !important;
+    border-radius: 0 var(--radius-md, 10px) var(--radius-md, 10px) 0 !important;
+    padding: 0.55rem 1.1rem !important;
+    font-weight: 700 !important;
+    font-size: 0.84rem !important;
+    white-space: nowrap;
+    background: rgba(245, 158, 11, 0.14) !important;
+    color: #fbbf24 !important;
+    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.pedido-map-trigger-btn:hover {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+    color: #0f172a !important;
+    border-color: #f59e0b !important;
+}
+
+body:has(#modalMapa.show) :is(.mobile-bottom-nav, .chat-widget-container) {
+    visibility: hidden;
+}
+
+#modalMapa .modal-dialog {
+    height: calc(100dvh - 2 * var(--bs-modal-margin, 0.5rem));
+}
+
+#modalMapa .modal-body {
+    overscroll-behavior: contain;
+}
+
+@media (max-width: 575px) {
+    #modalMapa .ct-map-canvas {
+        height: clamp(160px, 32dvh, 280px);
+    }
+
+    #modalMapa .modal-footer {
+        flex-wrap: nowrap;
+        padding: .5rem .5rem max(.5rem, env(safe-area-inset-bottom));
+    }
+
+    #modalMapa .modal-footer .btn {
+        padding-inline: .6rem !important;
+        font-size: .875rem;
+        margin: .2rem;
+    }
+
+    #modalMapa .modal-header {
+        padding-block: .5rem;
+    }
+
+    #modalMapa .modal-title {
+        font-size: 1rem;
+    }
+}
+
+.ct-map-modal {
+    background: #111827;
+    color: #f8fafc;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 18px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+#modalMapa .form-label {
+    font-size: var(--type-small);
+    letter-spacing: .02em;
+}
+
+[data-theme="light"] #mapa-modo-badge {
+    color: #076345 !important;
+}
+
+.ct-map-modal__icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: rgba(245, 158, 11, 0.16);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    color: #fbbf24;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+}
+
+.ct-map-search-input {
+    background: rgba(15, 23, 42, 0.85) !important;
+    border: 1px solid rgba(148, 163, 184, 0.24) !important;
+    color: #ffffff !important;
+    min-height: 44px;
+}
+
+.ct-map-search-input::placeholder {
+    color: #94a3b8 !important;
+}
+
+.ct-map-canvas {
+    height: 390px;
+    width: 100%;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    z-index: 1;
+}
+
+[data-theme="light"] .ct-map-modal {
+    background: #ffffff;
+    color: #0f172a;
+    border-color: #e2e8f0;
+}
+
+[data-theme="light"] .ct-map-search-input {
+    background: #f8fafc !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+}
+
+[data-theme="light"] .pedido-direccion-group {
+    background: transparent !important;
+    border: none !important;
+}
+
+[data-theme="light"] .pedido-map-trigger-btn {
+    background: #fef3c7 !important;
+    color: #b45309 !important;
+    border: 1px solid #cbd5e1 !important;
+    border-left: 1px solid #fcd34d !important;
+}
+
+[data-theme="light"] .pedido-map-trigger-btn:hover {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+    color: #ffffff !important;
+    border-color: #d97706 !important;
+}
+
+/* Dropdown de sugerencias en tiempo real dentro del modal del mapa */
+.ct-map-suggestions {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    z-index: 1200;
+    max-height: 240px;
+    overflow-y: auto;
+    background: #0f172a;
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    border-radius: 12px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+}
+
+.ct-map-suggestion {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    padding: 0.7rem 0.95rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: #f8fafc;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.ct-map-suggestion:last-child {
+    border-bottom: none;
+}
+
+.ct-map-suggestion:hover {
+    background: rgba(245, 158, 11, 0.14);
+}
+
+.ct-map-suggestion__icon {
+    color: #fbbf24;
+    font-size: 1rem;
+    flex-shrink: 0;
+}
+
+.ct-map-suggestion__body {
+    min-width: 0;
+    flex: 1;
+}
+
+.ct-map-suggestion__title {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ct-map-suggestion__sub {
+    font-size: var(--type-caption);
+    color: #94a3b8;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ct-map-suggestion--empty {
+    color: #94a3b8;
+    font-size: 0.84rem;
+    cursor: default;
+}
+
+[data-theme="light"] .ct-map-suggestions {
+    background: #ffffff;
+    border-color: #cbd5e1;
+}
+
+[data-theme="light"] .ct-map-suggestion {
+    color: #0f172a;
+}
+
+[data-theme="light"] .ct-map-suggestion__title {
+    color: #0f172a;
+}

@@ -1,0 +1,55 @@
+/**
+ * sticky-topbar.css
+ * Barra superior con estado sticky limpio y discreto al hacer scroll.
+ */
+
+.app-navbar {
+    transition: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background-color: var(--navbar-bg) !important;
+    background-image: none !important;
+    background-blend-mode: normal !important;
+    filter: none !important;
+    -webkit-filter: none !important;
+}
+
+.app-navbar::after {
+    content: none;
+}
+
+.app-navbar .navbar-title {
+    transition: none !important;
+    font-size: 1.35rem;
+}
+
+.app-navbar .navbar-title + p,
+.app-navbar p.text-muted {
+    max-height: 2rem;
+    opacity: 1;
+    overflow: hidden;
+}
+
+.app-navbar .navbar-icon-btn {
+}
+
+@media (max-width: 768px) {
+    .app-navbar .navbar-title {
+        font-size: 1.15rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .app-navbar .navbar-title {
+        font-size: 1rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .app-navbar,
+    .app-navbar *,
+    .app-navbar .navbar-title,
+    .app-navbar .navbar-icon-btn {
+        transition: none !important;
+    }
+}

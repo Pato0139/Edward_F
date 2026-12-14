@@ -1,0 +1,67 @@
+<div class="card bg-surface border-0 shadow-sm p-3 mb-4 filter-bar-card standard-filter-bar" data-aos="fade-down">
+    <form id="filterForm" action="." method="GET" class="w-100 standard-filter-form"
+          {% if form_data_ajax %}data-ajax-filter-form="true"{% endif %}
+          {% if preserve_list_filters %}data-preserve-list-filters{% endif %}
+          {% if tbody_id %}data-tbody-id="{{ tbody_id }}"{% endif %}>
+
+        <div class="standard-filter-layout">
+            <div class="standard-filter-label">
+                <span class="text-muted small fw-bold"><i class="bi bi-funnel"></i> FILTROS:</span>
+            </div>
+
+            {% if filter_fields %}
+            {% for field in filter_fields %}
+            <div class="standard-filter-field">
+                {% if field.type == 'text' %}
+                <input type="text" name="{{ field.name }}"
+                    class="form-control form-control-sm bg-surface text-main filter-input"
+                    {% if field.filter_rule %}data-filter-rule="{{ field.filter_rule }}"{% endif %}
+                    {% if field.suggestion_id %}list="{{ field.suggestion_id }}" autocomplete="off"{% endif %}
+                    data-filter-label="{{ field.label|default:'' }}" placeholder="{{ field.placeholder }}"
+                    value="{{ field.value|default:'' }}">
+                {% elif field.type == 'number' %}
+                <input type="number" name="{{ field.name }}" min="{{ field.min }}" step="{{ field.step }}" max="{{ field.max }}"
+                    class="form-control form-control-sm bg-surface text-main filter-input"
+                    aria-label="{{ field.label }}" data-filter-label="{{ field.label }}"
+                    {% if price_help_id and field.name == 'precio_max' %}aria-describedby="{{ price_help_id }}"{% endif %}
+                    placeholder="{{ field.placeholder }}" value="{{ field.value|default_if_none:'' }}">
+                {% elif field.type == 'date' %}
+                <input type="date" name="{{ field.name }}"
+                    class="form-control form-control-sm bg-surface text-main filter-input"
+                    data-filter-label="{{ field.label|default:'Fecha' }}" value="{{ field.value|default:'' }}">
+                {% elif field.type == 'select' %}
+                <select name="{{ field.name }}" class="form-select form-select-sm bg-surface text-main filter-select"
+                    data-filter-label="{{ field.label|default:'' }}">
+                    <option value="">{{ field.placeholder|default:'Todos' }}</option>
+                    {% for option in field.options %}
+                    <option value="{{ option.value }}" {% if option.selected %}selected{% endif %}>{{ option.label }}
+                    </option>
+                    {% endfor %}
+                </select>
+                {% endif %}
+            </div>
+            {% endfor %}
+            {% endif %}
+
+            <div class="standard-filter-actions">
+                <button type="submit" class="btn btn-sm btn-outline-info filter-search-btn"
+                    title="Aplicar filtros" aria-label="Aplicar filtros">
+                    <i class="bi bi-search"></i>
+                </button>
+                <a href="." class="btn btn-sm btn-outline-secondary filter-clear-btn ct-clear-btn"
+                    title="Limpiar filtros" aria-label="Limpiar filtros">
+                    <i class="bi bi-eraser"></i><span>Limpiar filtros</span>
+                </a>
+            </div>
+        </div>
+    </form>
+    {% for field in filter_fields %}
+        {% if field.suggestion_id %}
+            <datalist id="{{ field.suggestion_id }}">
+                {% for suggestion in field.suggestions %}
+                    <option value="{{ suggestion }}"></option>
+                {% endfor %}
+            </datalist>
+        {% endif %}
+    {% endfor %}
+</div>

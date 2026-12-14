@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Mi Perfil - Administrador | Constru-Trans{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/perfil-moderno.css' %}?v=1.7">
+{% endblock %}
+
+{% block extra_js %}
+{{ block.super }}
+<script src="{% static 'js/usuarios/cargar-foto-perfil.js' %}"></script>
+{% endblock %}
+
+{% block content %}
+<div class="ct-profile-page container-fluid">
+    <div class="row g-4 align-items-stretch">
+        <!-- Columna izquierda: Identidad del Administrador -->
+        <div class="col-lg-5" data-aos="fade-right">
+            <section class="ct-profile-card">
+                <form id="ctAvatarUploadForm" method="POST" action="{% url 'usuarios:editar_perfil' %}"
+                    enctype="multipart/form-data" class="d-none">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="upload_photo">
+                    <input type="hidden" name="next" value="{{ request.path }}">
+                    <input type="file" name="foto_perfil" id="ctAvatarFileInput"
+                        accept="image/png,image/jpeg,image/webp">
+                </form>
+                <div id="ctAvatarUploadStatus" class="small text-center" role="status"></div>
+
+                <div class="ct-avatar-stage">
+                    {% if usuario.avatar_url and not fotos_perfil_no_disponibles %}
+                        <button type="button" class="ct-avatar-zoom" data-bs-toggle="modal"
+                                data-bs-target="#ctAvatarZoomModal" aria-label="Ampliar foto de perfil">
+                            <img src="{{ usuario.avatar_url }}" alt="" class="ct-avatar-img">
+                        </button>
+                    {% else %}
+                    <div class="ct-avatar-fallback">{{ usuario.nombres|default:usuario.username|slice:":1"|upper }}
+                    </div>
+                    {% endif %}
+                </div>
+
+                {% if not fotos_perfil_no_disponibles %}
+                    {% include "partials/acciones_foto_perfil.html" with foto=usuario.foto_perfil %}
+                {% endif %}
+                <h1 class="ct-profile-name">{{ usuario.nombres }} {{ usuario.apellidos }}</h1>
+                <div class="text-center">
+                    <span class="ct-role-pill ct-role-pill--gold">
+                        {% if usuario.is_superuser %}Administrador Global{% else %}Administrador{% endif %}
+                    </span>
+                </div>
+
+                <div class="ct-info-grid">
+                    <div class="ct-info-box">
+                        <div class="ct-info-box__icon"><i class="bi bi-envelope"></i></div>
+                        <div class="ct-info-box__body">
+                            <div class="ct-info-box__label">Correo electrónico</div>
+                            <div class="ct-info-box__value" title="{{ usuario.email }}">{{ usuario.email|default:"No registrado" }}</div>
+                        </div>
+                    </div>
+                    <div class="ct-info-box">
+                        <div class="ct-info-box__icon"><i class="bi bi-telephone"></i></div>
+                        <div class="ct-info-box__body">
+                            <div class="ct-info-box__label">Teléfono / Contacto</div>
+                            <div class="ct-info-box__value">{{ usuario.telefono|default:"No registrado" }}</div>
+                        </div>
+                    </div>
+                    <div class="ct-info-box">
+                        <div class="ct-info-box__icon"><i class="bi bi-shield-check"></i></div>
+                        <div class="ct-info-box__body">
+                            <div class="ct-info-box__label">Nivel de Acceso</div>
+                            <div class="ct-info-box__value">{% if usuario.is_superuser %}Superusuario / Total{% else %}Staff / Admin{% endif %}</div>
+                        </div>
+                    </div>
+                    <div class="ct-info-box">
+                        <div class="ct-info-box__icon"><i class="bi bi-clock"></i></div>
+                        <div class="ct-info-box__body">
+                            <div class="ct-info-box__label">Última Conexión</div>
+                            <div class="ct-info-box__value">
+                                {% if usuario.last_login %}{{ usuario.last_login|date:"d/m/Y, h:i A" }}{% else %}Sesión
+                                actual{% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ct-profile-actions">
+                    <a href="{% url 'usuarios:editar_perfil' %}" class="ct-profile-btn ct-profile-btn--outline-gold">
+                        <i class="bi bi-pencil"></i> Editar Perfil
+                    </a>
+                    <button type="button" class="ct-profile-btn ct-profile-btn--outline-slate" data-bs-toggle="modal"
+                        data-bs-target="#cambiarPasswordModal">
+                        <i class="bi bi-lock"></i> Cambiar Contraseña
+                    </button>
+                </div>
+            </section>
+        </div>
+
+        <!-- Columna derecha: Gestión de Sistema (Admin) -->
+        <div class="col-lg-7" data-aos="fade-left">
+            <section class="ct-profile-card ct-profile-card--right ct-profile-card--admin-system">
+                <h2 class="ct-panel-title">Gestión de Sistema</h2>
+
+                <div class="ct-kpi-grid">
+                    <div class="ct-kpi-card">
+                        <div class="ct-kpi-card__icon"><i class="bi bi-people"></i></div>
+                        <div>
+                            <div class="ct-kpi-card__label">Usuarios</div>
+                            <div class="ct-kpi-card__value">{{ usuarios_count }}</div>
+                        </div>
+                    </div>
+                    <div class="ct-kpi-card">
+                        <div class="ct-kpi-card__icon"><i class="bi bi-box-seam"></i></div>
+                        <div>
+                            <div class="ct-kpi-card__label">Materiales</div>
+                            <div class="ct-kpi-card__value">{{ materiales_count }}</div>
+                        </div>
+                    </div>
+                    <div class="ct-kpi-card">
+                        <div class="ct-kpi-card__icon"><i class="bi bi-clipboard-check"></i></div>
+                        <div>
+                            <div class="ct-kpi-card__label">Órdenes</div>
+                            <div class="ct-kpi-card__value">{{ ordenes_count }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ct-mode-box">
+                    <div class="ct-mode-box__title">Modo Administración / Soporte Activado</div>
+                    <div class="ct-mode-box__actions">
+                        <a href="{% url 'ayuda:index' %}" class="ct-profile-btn ct-profile-btn--outline-slate">
+                            <i class="bi bi-gear"></i> Panel de Soporte
+                        </a>
+                        <a href="{% url 'usuarios:panel' %}" class="ct-profile-btn ct-profile-btn--solid-gold">
+                            <i class="bi bi-grid-1x2-fill"></i> Ir al Panel General
+                        </a>
+                    </div>
+                </div>
+                <div class="ct-profile-bottom-strip ct-admin-account-grid">
+                    <div class="ct-bottom-card">
+                        <div class="ct-bottom-card__kicker"><i class="bi bi-person-badge"></i> Credenciales de Cuenta</div>
+                        <div class="ct-bottom-card__main">@{{ usuario.username }}</div>
+                        <div class="ct-bottom-card__meta">
+                            Documento: {{ usuario.tipo_documento|default:"CC" }} {{ usuario.documento|default:"No registrado" }} ·
+                            Estado: <span class="ct-status-ok">{{ usuario.estado|default:"activo"|capfirst }}</span>
+                        </div>
+                    </div>
+                    <div class="ct-bottom-card">
+                        <div class="ct-bottom-card__kicker"><i class="bi bi-shield-lock"></i> Seguridad y Registro</div>
+                        <div class="ct-bottom-card__main">Cuenta verificada desde {{ usuario.date_joined|date:"d/m/Y" }}</div>
+                        <div class="ct-bottom-card__meta">
+                            Sesión protegida con contraseña cifrada y respaldo automático local.
+                        </div>
+                    </div>
+                    <div class="ct-bottom-card">
+                        <div class="ct-bottom-card__kicker"><i class="bi bi-lightning-charge"></i> Accesos Directos</div>
+                        <div class="ct-quick-pills">
+                            <a href="{% url 'usuarios:lista_usuarios' %}" class="ct-quick-pill"><i class="bi bi-people"></i>
+                                Usuarios</a>
+                            <a href="{% url 'pedidos:lista_pedidos_admin' %}" class="ct-quick-pill"><i class="bi bi-truck"></i>
+                                Pedidos</a>
+                            <a href="{% url 'auditoria:lista_historial' %}" class="ct-quick-pill"><i class="bi bi-journal-text"></i>
+                                Auditoría</a>
+                            <a href="{% url 'reportes:reportes_admin' %}" class="ct-quick-pill"><i class="bi bi-bar-chart"></i>
+                                Reportes</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+</div>
+
+{% if usuario.avatar_url and not fotos_perfil_no_disponibles %}
+    {% include "partials/ampliar_foto_perfil.html" with perfil=usuario %}
+{% endif %}
+{% include "partials/cambiar_password_modal.html" %}
+
+{% endblock %}

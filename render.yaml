@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: constru-trans-demo
+    runtime: docker
+    plan: free
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    autoDeployTrigger: commit
+    healthCheckPath: /demo-version/
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true

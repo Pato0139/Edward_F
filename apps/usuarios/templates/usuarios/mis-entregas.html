@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}Historial de Entregas - ConstruTrans{% endblock %}
+
+{% block header_title %}Mi Historial de Entregas{% endblock %}
+
+{% block content %}
+<!-- Standardized Filter Bar -->
+<!-- Main Table Container -->
+<div class="table-container p-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <h5 class="fw-800 m-0 text-main">Histórico de Entregas Finalizadas</h5>
+            <p class="text-muted small mb-0">Trazabilidad de todos los envíos entregados con éxito.</p>
+        </div>
+        <span class="badge bg-success px-3 py-2 fw-bold">
+            {{ entregas.paginator.count }} Entregas Completadas
+        </span>
+    </div>
+
+    <div class="card bg-surface border-0 shadow-sm p-3 mb-4 filter-bar-card standard-filter-bar" data-aos="fade-down">
+        <form method="GET" class="w-100 standard-filter-form" data-ajax-filter-form="true" data-tbody-id="mis-entregas-tbody">
+            <div class="standard-filter-layout">
+                <div class="standard-filter-label">
+                    <span class="text-muted small fw-bold"><i class="bi bi-funnel"></i> FILTROS:</span>
+                </div>
+                <div class="standard-filter-field" style="flex: 0.9 1 0; min-width: 0;">
+                    <input type="text" name="id_pedido" value="{{ id_pedido|default:'' }}"
+                        data-filter-rule="placa_id"
+                        class="form-control form-control-sm bg-surface text-main filter-input"
+                        placeholder="Envío / Pedido">
+                </div>
+                <div class="standard-filter-field" style="flex: 1.25 1 0; min-width: 0;">
+                    <input type="text" name="destino" value="{{ destino|default:'' }}"
+                        class="form-control form-control-sm bg-surface text-main filter-input"
+                        placeholder="Destino o cliente...">
+                </div>
+                <div class="standard-filter-field" style="flex: 0.85 1 0; min-width: 0;">
+                    <input type="text" name="vehiculo" value="{{ vehiculo|default:'' }}"
+                        data-filter-rule="placa_id"
+                        class="form-control form-control-sm bg-surface text-main filter-input"
+                        placeholder="Vehículo (placa)">
+                </div>
+                <div class="standard-filter-field" style="flex: 0.9 1 0; min-width: 0;">
+                    <input type="date" name="fecha" value="{{ fecha|default:'' }}"
+                        class="form-control form-control-sm bg-surface text-main filter-input"
+                        title="Fecha de entrega">
+                </div>
+                <div class="standard-filter-field" style="flex: 0.85 1 0; min-width: 0;">
+                    <select name="estado" class="form-select form-select-sm bg-surface text-main filter-select">
+                        <option value="">Estado (Todos)</option>
+                        {% for val, label in estados %}
+                        <option value="{{ val }}" {% if estado == val %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="standard-filter-actions">
+                    <button type="submit" class="btn btn-sm btn-primary px-3 fw-bold" title="Aplicar filtros">
+                        <i class="bi bi-search me-1"></i>Filtrar
+                    </button>
+                    <a href="{% url 'usuarios:mis_entregas' %}" class="btn btn-sm btn-outline-secondary filter-clear-btn" title="Limpiar filtros" aria-label="Limpiar filtros">
+                        <i class="bi bi-x-circle fs-5"></i>
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle no-datatable">
+            <thead>
+                <tr class="text-muted small text-uppercase">
+                    <th>Envío / Pedido</th>
+                    <th>Destino & Cliente</th>
+                    <th>Vehículo</th>
+                    <th>Fecha de Entrega</th>
+                    <th>Novedades</th>
+                    <th>Estado</th>
+                    <th class="text-center">Acción</th>
+                </tr>
+            </thead>
+            <tbody id="mis-entregas-tbody">
+                {% for entrega in entregas %}
+                <tr>
+                    <td>
+                        <div class="fw-700 text-accent">#ENV-{{ entrega.id_entrega }}</div>
+                        <div class="small text-muted">Pedido #CT-{{ entrega.pedido.codigo_pedido }}</div>
+                        {% if entrega.fecha_asignacion_efectiva %}
+                        <div class="small text-muted" style="font-size: 0.72rem;">Asignado: {{ entrega.fecha_asignacion_efectiva|date:"d/m/Y h:i A" }}</div>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="fw-600 text-main">
+                            <i class="bi bi-geo-alt-fill text-danger me-1"></i>
+                            {{ entrega.direccion_entrega|default:entrega.pedido.direccion_destino }}
+                        </div>
+                        <div class="small text-muted">
+                            <i class="bi bi-person me-1"></i>{{ entrega.pedido.cliente_usuario.nombre_mostrar|default:entrega.pedido.usuario.username }}
+                            {% if entrega.pedido.cliente_usuario.telefono %}
+                            <span class="ms-1">(Tel: {{ entrega.pedido.cliente_usuario.telefono }})</span>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td>
+                        {% if entrega.vehiculo %}
+                        <div class="fw-600 text-main">{{ entrega.vehiculo.placa }}</div>
+                        <div class="small text-muted">{{ entrega.vehiculo.modelo }}</div>
+                        {% else %}
+                        <span class="text-muted small">No registrado</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="fw-600 text-main">{{ entrega.fecha_entrega|date:"d/m/Y h:i A"|default:"Finalizado" }}</div>
+                        {% if entrega.fecha_salida %}
+                        <div class="small text-muted" style="font-size: 0.72rem;">Salida: {{ entrega.fecha_salida|date:"d/m/Y h:i A" }}</div>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% with nov_count=entrega.novedades.count %}
+                        {% if nov_count > 0 %}
+                            <span class="badge bg-warning text-dark"><i class="bi bi-flag-fill me-1"></i>{{ nov_count }} novedad{{ nov_count|pluralize:"es" }}</span>
+                        {% else %}
+                            <span class="badge bg-secondary opacity-75">Sin novedades</span>
+                        {% endif %}
+                        {% endwith %}
+                    </td>
+                    <td>
+                        <span class="badge bg-success px-2 py-1">
+                            <i class="bi bi-check-circle-fill me-1"></i> Entregado
+                        </span>
+                    </td>
+                    <td class="text-center">
+                        <a href="{% url 'usuarios:detalle_entrega_conductor' entrega.id_entrega %}" class="btn-action btn-action--view" title="Ver Detalle de la Entrega" aria-label="Ver Detalle de la Entrega">
+                            <i class="bi bi-eye" aria-hidden="true"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center py-5 text-muted">
+                        <i class="bi bi-archive fs-2 mb-3 d-block text-secondary"></i>
+                        No tienes entregas finalizadas registradas aún en el sistema.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include "partials/ajax_pagination.html" with page_obj=entregas tbody_id="mis-entregas-tbody" %}
+</div>
+
+<style>
+    .fw-800 { font-weight: 800; }
+    .fw-700 { font-weight: 700; }
+    .fw-600 { font-weight: 600; }
+    .text-accent { color: var(--color-accent, #ffd600) !important; }
+    .text-main { color: var(--color-text) !important; }
+</style>
+{% endblock %}

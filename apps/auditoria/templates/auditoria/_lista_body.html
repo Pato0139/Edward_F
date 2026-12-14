@@ -1,0 +1,27 @@
+{% for reg in registros %}
+<tr>
+    <td class="text-nowrap col-id">{{ reg.id }}</td>
+    <td class="col-usuario">
+        {% if reg.usuario %}
+        <span class="badge bg-info text-dark fw-semibold px-2 py-1 auditoria-user-badge" title="{{ reg.usuario.username }}">{{ reg.usuario.username }}</span>
+        {% else %}
+        <span class="badge bg-secondary">Sistema / Anónimo</span>
+        {% endif %}
+    </td>
+    <td class="text-nowrap text-center col-modulo"><span class="auditoria-modulo-pill">{{ reg.modulo|default:reg.tabla|default:"—"|capfirst }}</span></td>
+    <td class="text-nowrap text-center col-fecha">
+        <div class="auditoria-datetime-stack">
+            <span class="auditoria-time">{{ reg.fecha_hora|default:reg.fecha|date:"h:i A" }}</span>
+            <span class="auditoria-date">{{ reg.fecha_hora|default:reg.fecha|date:"d/m/Y" }}</span>
+        </div>
+    </td>
+    <td class="text-nowrap text-center col-accion">{{ reg.get_accion_display|default:reg.accion }}</td>
+</tr>
+{% empty %}
+<tr>
+    <td colspan="5" class="text-center py-5 text-muted">
+        <i class="bi bi-journal-x fs-3 d-block mb-2"></i>
+        No hay acciones registradas con los filtros seleccionados.
+    </td>
+</tr>
+{% endfor %}

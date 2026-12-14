@@ -1,0 +1,196 @@
+/* Estilos de formulario de usuarios con máxima especificidad */
+#usuario-form-container .fw-900 {
+  font-weight: 900 !important;
+}
+#usuario-form-container .fw-800 {
+  font-weight: 800 !important;
+}
+#usuario-form-container .text-accent {
+  color: var(--color-accent) !important;
+}
+#usuario-form-container .bg-accent {
+  background-color: var(--color-accent) !important;
+}
+#usuario-form-container .usuario-form-card {
+  background: var(--card-bg) !important;
+  border-radius: 32px !important;
+  border: 1px solid var(--color-border) !important;
+}
+#usuario-form-container .usuario-icon-circle {
+  width: 70px !important;
+  height: 70px !important;
+  border-radius: 50% !important;
+  background-color: var(--color-accent) !important;
+}
+#usuario-form-container .usuario-subtitle {
+  letter-spacing: 2px !important;
+  color: var(--color-muted) !important;
+}
+#usuario-form-container .usuario-section-label {
+  letter-spacing: 1px !important;
+  color: var(--color-accent) !important;
+}
+#usuario-form-container .usuario-divider {
+  border-color: var(--color-border) !important;
+}
+#usuario-form-container .usuario-alert-error {
+  background: rgba(239, 68, 68, 0.1) !important;
+  color: #ef4444 !important;
+  border-radius: 16px !important;
+  border: 0 !important;
+}
+#usuario-form-container .usuario-form-label {
+  letter-spacing: 1px !important;
+  color: var(--color-muted) !important;
+}
+#usuario-form-container .usuario-profile-preview {
+  width: 120px !important;
+  height: 120px !important;
+  border-radius: 50% !important;
+  overflow: hidden !important;
+  border: 3px solid var(--color-accent) !important;
+  background: var(--item-bg) !important;
+  margin: 0 auto !important;
+  position: relative !important;
+}
+#usuario-form-container .usuario-preview-initials {
+  width: 100% !important;
+  height: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: var(--item-bg) !important;
+  color: var(--color-accent) !important;
+  font-size: 2rem !important;
+  font-weight: 900 !important;
+}
+#usuario-form-container .usuario-preview-image {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  z-index: 10 !important;
+}
+#usuario-form-container #foto_perfil_ayuda {
+  color: var(--color-muted);
+}
+#usuario-form-container #foto_perfil_input {
+  background-color: var(--item-bg);
+  color: var(--color-text);
+}
+#usuario-form-container #foto_perfil_input::file-selector-button {
+  background-color: var(--card-bg);
+  color: var(--color-text);
+  border-inline-end-color: var(--color-border);
+}
+#usuario-form-container #foto_perfil_input:hover::file-selector-button {
+  background-color: var(--item-bg);
+}
+#usuario-form-container .usuario-input {
+  background: var(--item-bg) !important;
+  border: 1px solid var(--color-border) !important;
+  color: var(--color-text) !important;
+  border-radius: 12px !important;
+  padding: 12px 20px !important;
+}
+#usuario-form-container .usuario-input:focus {
+  border-color: var(--color-accent) !important;
+  box-shadow: 0 0 15px rgba(243, 156, 18, 0.1) !important;
+  background: var(--item-bg) !important;
+}
+#usuario-form-container .usuario-select {
+  background: var(--item-bg) !important;
+  border: 1px solid var(--color-border) !important;
+  color: var(--color-text) !important;
+  border-radius: 12px !important;
+  padding: 12px 20px !important;
+}
+#usuario-form-container .usuario-select:focus {
+  border-color: var(--color-accent) !important;
+  box-shadow: 0 0 15px rgba(243, 156, 18, 0.1) !important;
+  background: var(--item-bg) !important;
+}
+#usuario-form-container .usuario-input-group-text {
+  background: var(--item-bg) !important;
+  color: var(--color-accent) !important;
+  border: 0 !important;
+}
+#usuario-form-container .usuario-rol-disabled {
+  background: var(--item-bg) !important;
+  border: 1px dashed var(--color-border) !important;
+  color: var(--color-text) !important;
+}
+#usuario-form-container .usuario-submit-btn {
+  letter-spacing: 1px !important;
+  background-color: var(--color-accent) !important;
+  color: #000 !important;
+  border: none !important;
+  border-radius: 50px !important;
+  padding-top: 12px !important;
+  padding-bottom: 12px !important;
+  font-weight: 900 !important;
+  transition: all 0.3s ease !important;
+}
+#usuario-form-container .usuario-submit-btn:hover {
+  background: #d68910 !important;
+  transform: translateY(-2px) !important;
+  box-shadow: 0 8px 20px rgba(243, 156, 18, 0.3) !important;
+}
+#usuario-form-container .usuario-cancel-btn {
+  border: 1px solid var(--color-border) !important;
+  color: var(--color-text) !important;
+  border-radius: 50px !important;
+  opacity: 0.75 !important;
+  transition: all 0.3s ease !important;
+}
+#usuario-form-container .usuario-cancel-btn:hover {
+  opacity: 1 !important;
+}
+#usuario-form-container .usuario-form-card h3 {
+  color: var(--color-text) !important;
+}
+
+/* Estilos específicos para tema claro (máxima especificidad) */
+[data-theme="light"] #usuario-form-container .usuario-input,
+[data-theme="light"] #usuario-form-container .usuario-select,
+[data-theme="light"] #usuario-form-container .usuario-input-group-text,
+[data-theme="light"] #usuario-form-container .usuario-profile-preview,
+[data-theme="light"] #usuario-form-container .usuario-preview-initials,
+[data-theme="light"] #usuario-form-container .usuario-rol-disabled {
+  background-color: #f1f5f9 !important;
+  border-color: rgba(15, 23, 42, 0.1) !important;
+  color: #0f172a !important;
+}
+
+[data-theme="light"] #usuario-form-container .usuario-form-card {
+  background-color: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.1) !important;
+}
+
+/* Estilos específicos para tema accesibilidad (máxima especificidad) */
+[data-theme="accessibility"] #usuario-form-container .usuario-input,
+[data-theme="accessibility"] #usuario-form-container .usuario-select,
+[data-theme="accessibility"] #usuario-form-container .usuario-input-group-text,
+[data-theme="accessibility"] #usuario-form-container .usuario-profile-preview,
+[data-theme="accessibility"] #usuario-form-container .usuario-preview-initials,
+[data-theme="accessibility"] #usuario-form-container .usuario-rol-disabled {
+  background-color: #000000 !important;
+  border-color: #ffff00 !important;
+  color: #ffffff !important;
+}
+
+[data-theme="accessibility"] #usuario-form-container .usuario-form-card {
+  background-color: #000000 !important;
+  border-color: #ffff00 !important;
+}
+
+[data-theme="accessibility"] #usuario-form-container .usuario-submit-btn {
+  background-color: #ffff00 !important;
+  color: #000000 !important;
+}
+
+[data-theme="accessibility"] #usuario-form-container .usuario-submit-btn:hover {
+  background-color: #e6e600 !important;
+}

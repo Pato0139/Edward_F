@@ -1,0 +1,391 @@
+{% load static %}
+<aside id="sidebar" class="sidebar-custom">
+    <!-- Botón cerrar en móvil -->
+    <div class="d-lg-none p-3 text-end">
+        <button class="btn btn-link p-0 u-inline-6e24079678" id="sidebarClose" aria-label="Cerrar menú">
+            <i class="bi bi-x-lg fs-4"></i>
+        </button>
+    </div>
+
+    <!-- Determinar modo de visualización (Solo superadmin puede cambiar) -->
+    {% if user.is_authenticated %}
+    {% with is_super=user.is_superuser|default:user.es_superadmin|default:False %}
+    {% with active_role=user.usuario.rol %}
+
+    <!-- Logo y marca -->
+    <div class="sidebar-brand-card position-relative">
+        {% if is_super %}
+        <span
+            class="position-absolute top-0 start-0 translate-middle badge rounded-pill bg-danger text-uppercase px-3 py-2 shadow-lg"
+            style="margin-left: 30px; margin-top: 8px; letter-spacing: 0.05em;">
+            <i class="bi bi-star-fill me-1"></i>Global
+        </span>
+        {% endif %}
+        <div class="logo-container">
+            <img src="{% static 'img/Logo1.jpeg' %}?v=2" class="sidebar-logo" alt="Logo ConstruTrans" loading="lazy">
+        </div>
+        <h5 class="sidebar-brand-title">ConstruTrans</h5>
+        <p class="sidebar-brand-sub" data-i18n="sidebar.brandSub">
+            Panel de gestión
+        </p>
+        <div
+            class="sidebar-role-badge {% if active_role == 'admin' or is_super %}sidebar-role-badge--admin{% elif active_role == 'conductor' %}sidebar-role-badge--conductor{% else %}sidebar-role-badge--cliente{% endif %}">
+            {% if active_role == 'admin' or is_super %}
+            <i class="bi bi-shield-lock-fill"></i>
+            <span>Administrador</span>
+            {% elif active_role == 'conductor' %}
+            <i class="bi bi-truck"></i>
+            <span>Conductor</span>
+            {% else %}
+            <i class="bi bi-person-badge-fill"></i>
+            <span>Cliente</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Navegación principal -->
+    <div class="nav-container flex-grow-1 overflow-y-auto">
+        <nav class="nav flex-column sidebar-nav">
+            {% if active_role == 'admin' %}
+            <p class="sidebar-nav-label"><i class="bi bi-stars"></i> <span
+                    data-i18n="sidebar.label.principal">Principal</span></p>
+            <a href="{% url 'usuarios:panel' %}"
+                class="nav-link-premium {% if request.resolver_match.url_name == 'panel' %}active{% endif %}">
+                <span class="nav-icon-wrap nav-icon-wrap--gold"><i class="bi bi-grid-1x2-fill"></i></span>
+                <span data-i18n="sidebar.general">General</span>
+            </a>
+
+            <p class="sidebar-nav-label"><i class="bi bi-briefcase"></i> <span
+                    data-i18n="sidebar.label.operaciones">Operaciones</span></p>
+            <div class="sidebar-section sidebar-section--ventas">
+                <button
+                    class="nav-link-premium nav-link-premium--parent w-100 text-start d-flex justify-content-between align-items-center {% if request.resolver_match.app_name == 'pedidos' or request.resolver_match.app_name == 'pagos' %}{% else %}collapsed{% endif %}"
+                    type="button" data-bs-toggle="collapse" data-bs-target="#ventasCollapse"
+                    aria-expanded="{% if request.resolver_match.app_name == 'pedidos' or request.resolver_match.app_name == 'pagos' %}true{% else %}false{% endif %}"
+                    aria-controls="ventasCollapse">
+                    <span class="d-flex align-items-center gap-2">
+                        <span class="nav-icon-wrap nav-icon-wrap--blue"><i class="bi bi-cart-fill"></i></span>
+                        <span data-i18n="sidebar.ventasCobros">Ventas y Cobros</span>
+                    </span>
+                    <i
+                        class="bi bi-chevron-down collapse-icon transition-transform {% if request.resolver_match.app_name == 'pedidos' or request.resolver_match.app_name == 'pagos' %}rotated{% endif %}"></i>
+                </button>
+                <div class="collapse {% if request.resolver_match.app_name == 'pedidos' or request.resolver_match.app_name == 'pagos' %}show{% endif %}"
+                    id="ventasCollapse">
+                    <div class="nav-submenu">
+                        <a href="{% url 'pedidos:lista_pedidos_admin' %}"
+                            class="nav-link-premium {% if request.resolver_match.app_name == 'pedidos' and request.resolver_match.url_name == 'lista_pedidos_admin' %}active{% endif %}">
+                            <i class="bi bi-cart-check-fill text-warning"></i>
+                            <span data-i18n="sidebar.gestionPedidos">Gestión de Pedidos</span>
+                        </a>
+                        <a href="{% url 'pagos:lista_pagos' %}"
+                            class="nav-link-premium {% if request.resolver_match.app_name == 'pagos' %}active{% endif %}">
+                            <i class="bi bi-wallet2 text-success"></i>
+                            <span data-i18n="sidebar.pagos">Pagos y Comprobantes</span>
+                        </a>
+                        <a href="{% url 'pedidos:historial_pedidos_admin' %}"
+                            class="nav-link-premium {% if request.resolver_match.app_name == 'pedidos' and request.resolver_match.url_name == 'historial_pedidos_admin' %}active{% endif %}">
+                            <i class="bi bi-clock-history text-info"></i>
+                            <span>Historial de Pedidos</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============ CATÁLOGO (Categorías, Marcas, Unidades, Materiales, Stock, Movimientos) ============ -->
+            <p class="sidebar-nav-label"><i class="bi bi-box-seam"></i> <span
+                    data-i18n="sidebar.label.catalogo">Catálogo</span></p>
+            <div class="sidebar-section sidebar-section--inventario">
+                <button
+                    class="nav-link-premium nav-link-premium--parent w-100 text-start d-flex justify-content-between align-items-center {% if request.resolver_match.app_name == 'catalogo' %}{% else %}collapsed{% endif %}"
+                    type="button" data-bs-toggle="collapse" data-bs-target="#catalogoCollapse"
+                    aria-expanded="{% if request.resolver_match.app_name == 'catalogo' %}true{% else %}false{% endif %}"
+                    aria-controls="catalogoCollapse">
+                    <span class="d-flex align-items-center gap-2">
+                        <span class="nav-icon-wrap nav-icon-wrap--teal"><i class="bi bi-box-seam-fill"></i></span>
+                        <span data-i18n="sidebar.catalogo">Catálogo</span>
+                    </span>
+                    <i
+                        class="bi bi-chevron-down collapse-icon transition-transform {% if request.resolver_match.app_name == 'catalogo' %}rotated{% endif %}"></i>
+                </button>
+                <div class="collapse {% if request.resolver_match.app_name == 'catalogo' %}show{% endif %}"
+                    id="catalogoCollapse">
+                    <div class="nav-submenu">
+                        <a href="{% url 'catalogo:materiales_lista' %}"
+                            class="nav-link-premium {% if request.resolver_match.app_name == 'catalogo' and request.resolver_match.url_name in 'materiales_lista,crear_material,editar_material' %}active{% endif %}"
+                            aria-label="Producto" data-tooltip="Producto" title="Producto">
+                            <i class="bi bi-box"></i>
+                            <span data-i18n="sidebar.producto">Producto</span>
+                        </a>
+                        <a href="{% url 'catalogo:tipos_material_lista' %}"
+                            class="nav-link-premium {% if request.resolver_match.app_name == 'catalogo' and request.resolver_match.url_name in 'tipos_material_lista,crear_tipo_material,editar_tipo_material' %}active{% endif %}"
+                            aria-label="Categorías" data-tooltip="Categorías" title="Categorías">
+                            <i class="bi bi-tags"></i>
+                            <span data-i18n="sidebar.categorias">Categorías</span>
+                        </a>
+                        <a href="{% url 'catalogo:marcas_lista' %}"
+                            class="nav-link-premium {% if request.resolver_match.app_name == 'catalogo' and request.resolver_match.url_name in 'marcas_lista,crear_marca,editar_marca' %}active{% endif %}"
+                            aria-label="Marcas" data-tooltip="Marcas" title="Marcas">
+                            <i class="bi bi-bookmark-star"></i>
+                            <span data-i18n="sidebar.marcas">Marcas</span>
+                        </a>
+                        <a href="{% url 'catalogo:unidades_medida_lista' %}"
+                            class="nav-link-premium {% if request.resolver_match.app_name == 'catalogo' and request.resolver_match.url_name in 'unidades_medida_lista,crear_unidad_medida,editar_unidad_medida' %}active{% endif %}"
+                            aria-label="Unidades de Medida" data-tooltip="Unidades de Medida"
+                            title="Unidades de Medida">
+                            <i class="bi bi-rulers"></i>
+                            <span data-i18n="sidebar.unidadesMedida">Unidades de Medida</span>
+                        </a>
+                        <a href="{% url 'catalogo:movimientos_lista' %}"
+                            class="nav-link-premium {% if request.resolver_match.app_name == 'catalogo' and request.resolver_match.url_name == 'movimientos_lista' %}active{% endif %}"
+                            aria-label="Movimientos" data-tooltip="Movimientos" title="Movimientos">
+                            <i class="bi bi-arrow-left-right"></i>
+                            <span data-i18n="sidebar.movimientos">Movimientos</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============ LOGÍSTICA (Vehículos y Entregas) ============ -->
+            <p class="sidebar-nav-label"><i class="bi bi-truck"></i> <span
+                    data-i18n="sidebar.label.logistica">Logística</span></p>
+            <div class="sidebar-section sidebar-section--entregas">
+                <button
+                    class="nav-link-premium nav-link-premium--parent w-100 text-start d-flex justify-content-between align-items-center {% if request.resolver_match.app_name == 'logistica' or request.resolver_match.url_name == 'lista_entregas_admin' %}{% else %}collapsed{% endif %}"
+                    type="button" data-bs-toggle="collapse" data-bs-target="#logisticaCollapse"
+                    aria-expanded="{% if request.resolver_match.app_name == 'logistica' or request.resolver_match.url_name == 'lista_entregas_admin' %}true{% else %}false{% endif %}"
+                    aria-controls="logisticaCollapse">
+                    <span class="d-flex align-items-center gap-2">
+                        <span class="nav-icon-wrap nav-icon-wrap--green"><i class="bi bi-truck-flatbed"></i></span>
+                        <span data-i18n="sidebar.logistica">Logística</span>
+                    </span>
+                    <i
+                        class="bi bi-chevron-down collapse-icon transition-transform {% if request.resolver_match.app_name == 'logistica' or request.resolver_match.url_name == 'lista_entregas_admin' %}rotated{% endif %}"></i>
+                </button>
+                <div class="collapse {% if request.resolver_match.app_name == 'logistica' or request.resolver_match.url_name == 'lista_entregas_admin' %}show{% endif %}"
+                    id="logisticaCollapse">
+                    <div class="nav-submenu">
+                        <a href="{% url 'logistica:lista_vehiculos' %}"
+                            class="nav-link-premium {% if request.resolver_match.app_name == 'logistica' and request.resolver_match.url_name in 'lista_vehiculos,crear_vehiculo,editar_vehiculo' %}active{% endif %}">
+                            <i class="bi bi-truck"></i>
+                            <span data-i18n="sidebar.vehiculos">Vehículos</span>
+                        </a>
+                        <a href="{% url 'pedidos:lista_entregas_admin' %}"
+                            class="nav-link-premium {% if request.resolver_match.app_name == 'pedidos' and request.resolver_match.url_name == 'lista_entregas_admin' %}active{% endif %}">
+                            <i class="bi bi-box-arrow-in-down"></i>
+                            <span data-i18n="sidebar.entregasList">Entregas</span>
+                        </a>
+                        <a href="{% url 'logistica:lista_novedades_admin' %}"
+                            class="nav-link-premium {% if request.resolver_match.app_name == 'logistica' and request.resolver_match.url_name == 'lista_novedades_admin' %}active{% endif %}">
+                            <i class="bi bi-exclamation-triangle"></i>
+                            <span>Novedades</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar-section sidebar-section--compras">
+                <button
+                    class="nav-link-premium nav-link-premium--parent w-100 text-start d-flex justify-content-between align-items-center {% if request.resolver_match.app_name == 'compras' %}{% else %}collapsed{% endif %}"
+                    type="button" data-bs-toggle="collapse" data-bs-target="#comprasCollapse"
+                    aria-expanded="{% if request.resolver_match.app_name == 'compras' %}true{% else %}false{% endif %}"
+                    aria-controls="comprasCollapse">
+                    <span class="d-flex align-items-center gap-2">
+                        <span class="nav-icon-wrap nav-icon-wrap--orange"><i class="bi bi-bag-fill"></i></span>
+                        <span data-i18n="sidebar.compras">Compras</span>
+                    </span>
+                    <i
+                        class="bi bi-chevron-down collapse-icon transition-transform {% if request.resolver_match.app_name == 'compras' %}rotated{% endif %}"></i>
+                </button>
+                <div class="collapse {% if request.resolver_match.app_name == 'compras' %}show{% endif %}"
+                    id="comprasCollapse">
+                    <div class="nav-submenu">
+                        <a href="{% url 'compras:lista_proveedores' %}"
+                            class="nav-link-premium {% if request.resolver_match.url_name == 'lista_proveedores' %}active{% endif %}">
+                            <i class="bi bi-briefcase-fill"></i>
+                            <span data-i18n="sidebar.proveedores">Proveedores</span>
+                        </a>
+                        <a href="{% url 'compras:lista_compras' %}"
+                            class="nav-link-premium {% if request.resolver_match.app_name == 'compras' and request.resolver_match.url_name == 'lista_compras' %}active{% endif %}">
+                            <i class="bi bi-bag-check-fill"></i>
+                            <span>Historial de compras</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <p class="sidebar-nav-label"><i class="bi bi-shield-check"></i> <span
+                    data-i18n="sidebar.label.sistema">Sistema</span></p>
+            <div class="sidebar-section sidebar-section--admin">
+                <button
+                    class="nav-link-premium nav-link-premium--parent w-100 text-start d-flex justify-content-between align-items-center {% if request.resolver_match.app_name == 'usuarios' and request.resolver_match.url_name in 'lista_usuarios,lista_conductores' or request.resolver_match.app_name == 'reportes' or request.resolver_match.app_name == 'auditoria' %}{% else %}collapsed{% endif %}"
+                    type="button" data-bs-toggle="collapse" data-bs-target="#adminCollapse"
+                    aria-expanded="{% if request.resolver_match.app_name == 'usuarios' and request.resolver_match.url_name in 'lista_usuarios,lista_conductores' or request.resolver_match.app_name == 'reportes' or request.resolver_match.app_name == 'auditoria' %}true{% else %}false{% endif %}"
+                    aria-controls="adminCollapse">
+                    <span class="d-flex align-items-center gap-2">
+                        <span class="nav-icon-wrap nav-icon-wrap--purple"><i class="bi bi-shield-lock-fill"></i></span>
+                        <span data-i18n="sidebar.administracion">Administración</span>
+                    </span>
+                    <i
+                        class="bi bi-chevron-down collapse-icon transition-transform {% if request.resolver_match.app_name == 'usuarios' and request.resolver_match.url_name in 'lista_usuarios,lista_conductores' or request.resolver_match.app_name == 'reportes' or request.resolver_match.app_name == 'auditoria' %}rotated{% endif %}"></i>
+                </button>
+                <div class="collapse {% if request.resolver_match.app_name == 'usuarios' and request.resolver_match.url_name in 'lista_usuarios,lista_conductores' or request.resolver_match.app_name == 'reportes' or request.resolver_match.app_name == 'auditoria' %}show{% endif %}"
+                    id="adminCollapse">
+                    <div class="nav-submenu">
+                        <a href="{% url 'usuarios:lista_usuarios' %}"
+                            class="nav-link-premium {% if request.resolver_match.app_name == 'usuarios' and request.resolver_match.url_name == 'lista_usuarios' %}active{% endif %}">
+                            <i class="bi bi-people-fill"></i>
+                            <span data-i18n="sidebar.gestionUsuarios">Gestión Usuarios</span>
+                        </a>
+                        <a href="{% url 'usuarios:lista_conductores' %}"
+                            class="nav-link-premium {% if request.resolver_match.app_name == 'usuarios' and request.resolver_match.url_name == 'lista_conductores' %}active{% endif %}">
+                            <i class="bi bi-truck"></i>
+                            <span>Gestión Conductores</span>
+                        </a>
+                        <a href="{% url 'reportes:reportes_admin' %}"
+                            class="nav-link-premium {% if request.resolver_match.app_name == 'reportes' %}active{% endif %}">
+                            <i class="bi bi-graph-up-arrow"></i>
+                            <span data-i18n="sidebar.reportes">Reportes</span>
+                        </a>
+                        <a href="{% url 'auditoria:lista_historial' %}"
+                            class="nav-link-premium {% if request.resolver_match.app_name == 'auditoria' %}active{% endif %}">
+                            <i class="bi bi-clock-history"></i>
+                            <span data-i18n="sidebar.auditoria">Auditoría</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            {% elif active_role == 'cliente' %}
+            <p class="sidebar-nav-label"><i class="bi bi-person-badge"></i> <span data-i18n="sidebar.label.miCuenta">Mi
+                    Cuenta</span></p>
+            <a href="{% url 'clientes:panel_cliente' %}"
+                class="nav-link-premium {% if request.resolver_match.url_name == 'panel_cliente' %}active{% endif %}">
+                <span class="nav-icon-wrap nav-icon-wrap--gold"><i class="bi bi-grid-1x2-fill"></i></span>
+                <span data-i18n="sidebar.panelControl">Panel de Control</span>
+            </a>
+            <a href="{% url 'clientes:crear_pedido' %}"
+                class="nav-link-premium nav-link-premium--cta {% if request.resolver_match.url_name == 'crear_pedido' %}active{% endif %}"
+                aria-label="Agregar pedido" data-tooltip="Agregar pedido" title="Agregar pedido">
+                <span class="nav-icon-wrap nav-icon-wrap--orange"><i class="bi bi-plus-circle-fill"></i></span>
+                <span data-i18n="sidebar.solicitarPedido">Solicitar Pedido</span>
+            </a>
+
+            <p class="sidebar-nav-label"><i class="bi bi-box-seam"></i> <span
+                    data-i18n="sidebar.label.pedidos">Gestión</span></p>
+            <a href="{% url 'clientes:mis_pedidos' %}"
+                class="nav-link-premium {% if request.resolver_match.url_name == 'mis_pedidos' %}active{% endif %}">
+                <span class="nav-icon-wrap nav-icon-wrap--blue"><i class="bi bi-cart-fill"></i></span>
+                <span data-i18n="sidebar.misPedidos">Mis Pedidos</span>
+            </a>
+            <a href="{% url 'pagos:mis_pagos' %}"
+                class="nav-link-premium {% if request.resolver_match.url_name == 'mis_pagos' %}active{% endif %}">
+                <span class="nav-icon-wrap nav-icon-wrap--orange"><i class="bi bi-wallet2"></i></span>
+                <span data-i18n="sidebar.pagos">Pagos</span>
+            </a>
+            <a href="{% url 'clientes:historial_pedidos' %}"
+                class="nav-link-premium {% if request.resolver_match.url_name == 'historial_pedidos' %}active{% endif %}">
+                <span class="nav-icon-wrap nav-icon-wrap--teal"><i class="bi bi-clock-history"></i></span>
+                <span data-i18n="sidebar.historial">Historial</span>
+            </a>
+
+            {% elif active_role == 'conductor' %}
+            <p class="sidebar-nav-label"><i class="bi bi-truck"></i> <span
+                    data-i18n="sidebar.label.conductor">Conductor</span></p>
+            <a href="{% url 'usuarios:panel_conductor' %}"
+                class="nav-link-premium {% if request.resolver_match.url_name == 'panel_conductor' %}active{% endif %}">
+                <span class="nav-icon-wrap nav-icon-wrap--gold"><i class="bi bi-grid-1x2-fill"></i></span>
+                <span data-i18n="sidebar.panelConductor">Panel Conductor</span>
+            </a>
+            <a href="{% url 'usuarios:pedidos_conductor' %}"
+                class="nav-link-premium {% if request.resolver_match.url_name == 'pedidos_conductor' %}active{% endif %}">
+                <span class="nav-icon-wrap nav-icon-wrap--green"><i class="bi bi-box-seam-fill"></i></span>
+                <span data-i18n="sidebar.misEntregas">Mis Entregas</span>
+            </a>
+            <a href="{% url 'usuarios:mis_entregas' %}"
+                class="nav-link-premium {% if request.resolver_match.url_name == 'mis_entregas' %}active{% endif %}">
+                <span class="nav-icon-wrap nav-icon-wrap--blue"><i class="bi bi-clock-history"></i></span>
+                <span data-i18n="sidebar.historial">Historial</span>
+            </a>
+            <a href="{% url 'logistica:mis_novedades' %}"
+                class="nav-link-premium {% if request.resolver_match.app_name == 'logistica' and request.resolver_match.url_name == 'mis_novedades' %}active{% endif %}">
+                <span class="nav-icon-wrap nav-icon-wrap--orange"><i class="bi bi-flag-fill"></i></span>
+                <span>Mis Novedades</span>
+            </a>
+            {% endif %}
+        </nav>
+
+        <div class="sidebar-footer-nav">
+            <p class="sidebar-nav-label mb-2"><i class="bi bi-gear"></i> <span
+                    data-i18n="sidebar.label.configuracion">Configuración</span></p>
+            <nav class="nav flex-column sidebar-nav">
+                <!-- Enlace Ayuda -->
+                <a href="{% url 'ayuda:index' %}"
+                    class="nav-link-premium {% if request.resolver_match.app_name == 'ayuda' %}active{% endif %}">
+                    <span class="nav-icon-wrap nav-icon-wrap--purple"><i class="bi bi-question-circle"></i></span>
+                    <span>Ayuda</span>
+                </a>
+                <!-- Enlace Mi Cuenta según rol -->
+                {% if active_role == 'admin' %}
+                <a href="{% url 'usuarios:copias_seguridad' %}"
+                    class="nav-link-premium {% if request.resolver_match.url_name == 'copias_seguridad' or request.resolver_match.url_name == 'restaurar_backup' %}active{% endif %}">
+                    <span class="nav-icon-wrap nav-icon-wrap--blue"><i class="bi bi-hdd-stack"></i></span>
+                    <span>Copias de seguridad</span>
+                </a>
+                <a href="{% url 'usuarios:perfil_admin' %}"
+                    class="nav-link-premium {% if request.resolver_match.url_name == 'perfil_admin' %}active{% endif %}">
+                    <span class="nav-icon-wrap nav-icon-wrap--blue"><i class="bi bi-person-circle"></i></span>
+                    <span data-i18n="sidebar.miCuenta">Mi Cuenta</span>
+                </a>
+                {% elif active_role == 'conductor' %}
+                <a href="{% url 'usuarios:perfil_conductor' %}"
+                    class="nav-link-premium {% if request.resolver_match.url_name == 'perfil_conductor' %}active{% endif %}">
+                    <span class="nav-icon-wrap nav-icon-wrap--blue"><i class="bi bi-person-circle"></i></span>
+                    <span data-i18n="sidebar.miCuenta">Mi Cuenta</span>
+                </a>
+                {% elif active_role == 'cliente' %}
+                <a href="{% url 'clientes:perfil_cliente' %}"
+                    class="nav-link-premium {% if request.resolver_match.url_name == 'perfil_cliente' %}active{% endif %}">
+                    <span class="nav-icon-wrap nav-icon-wrap--blue"><i class="bi bi-person-circle"></i></span>
+                    <span data-i18n="sidebar.miCuenta">Mi Cuenta</span>
+                </a>
+                {% else %}
+                <a href="{% url 'usuarios:panel' %}" class="nav-link-premium">
+                    <span class="nav-icon-wrap nav-icon-wrap--blue"><i class="bi bi-person-circle"></i></span>
+                    <span data-i18n="sidebar.miCuenta">Mi Cuenta</span>
+                </a>
+                {% endif %}
+                <a href="{% url 'usuarios:logout' %}" class="nav-link-premium nav-link-premium--danger confirm-logout">
+                    <span class="nav-icon-wrap nav-icon-wrap--danger"><i class="bi bi-power"></i></span>
+                    <span data-i18n="sidebar.cerrarSesion">Cerrar Sesión</span>
+                </a>
+            </nav>
+        </div>
+    </div>
+    {% endwith %}
+    {% endwith %}
+    {% endif %}
+</aside>
+
+<!-- Script del sidebar -->
+<script data-ajax-persistent>
+    document.addEventListener('DOMContentLoaded', function () {
+        const collapseToggles = document.querySelectorAll('[data-bs-toggle="collapse"]');
+
+        collapseToggles.forEach(toggle => {
+            const targetId = toggle.getAttribute('data-bs-target');
+            const target = document.querySelector(targetId);
+            const icon = toggle.querySelector('.collapse-icon');
+
+            if (target && icon) {
+                target.addEventListener('show.bs.collapse', function () {
+                    icon.classList.add('rotated');
+                });
+
+                target.addEventListener('hide.bs.collapse', function () {
+                    icon.classList.remove('rotated');
+                });
+            }
+        });
+    });
+</script>

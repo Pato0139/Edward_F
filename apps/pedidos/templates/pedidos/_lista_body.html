@@ -1,0 +1,92 @@
+{% for p in pedidos %}
+<tr class="u-inline-e91738c112 orders-list-row">
+    <td class="p-3 fw-bold text-accent" data-label="Pedido">#CT-{{ p.codigo_pedido }}</td>
+    <td class="p-3" data-label="Cliente">
+        <div class="fw-medium">{{ p.cliente_usuario.nombres }} {{ p.cliente_usuario.apellidos }}</div>
+        <div class="text-muted small">{{ p.cliente_usuario.email }}</div>
+        {% if p.cliente_usuario.telefono %}
+        <div class="text-muted x-small"><i class="bi bi-telephone me-1"></i>{{ p.cliente_usuario.telefono }}</div>
+        {% endif %}
+    </td>
+    <td class="p-3 text-muted small" data-label="Fecha">{{ p.fecha_solicitud|date:"d/m/Y h:i A" }}</td>
+    <td class="p-3 text-muted small" data-label="Dirección de entrega">{{ p.direccion_destino|truncatechars:45 }}</td>
+    <td class="p-3 small" data-label="Conductor asignado">
+        {% if p.conductor_usuario %}
+        <div class="fw-semibold text-white">
+            <i class="bi bi-person-badge text-accent me-1"></i>{{ p.conductor_usuario.nombres }} {{ p.conductor_usuario.apellidos }}
+        </div>
+        {% if p.conductor_usuario.telefono %}
+        <div class="text-muted x-small">{{ p.conductor_usuario.telefono }}</div>
+        {% endif %}
+        {% else %}
+        <span class="text-muted fst-italic">Sin asignar</span>
+        {% endif %}
+    </td>
+    <td class="p-3 small" data-label="Vehículo asignado">
+        {% with veh=p.vehiculo_asignado_actual %}
+        {% if veh %}
+        <div class="fw-semibold text-white">
+            <i class="bi bi-truck-front text-info me-1"></i>{{ veh.placa }}
+        </div>
+        <div class="text-muted x-small">{{ veh.marca }} {{ veh.modelo }}</div>
+        {% else %}
+        <span class="text-muted fst-italic">Sin asignar</span>
+        {% endif %}
+        {% endwith %}
+    </td>
+    <td class="p-3" data-label="Estado logístico">
+        {% if p.requiere_correccion_pago %}
+        <span class="badge bg-danger-subtle text-danger px-3">
+            <i class="bi bi-exclamation-triangle-fill me-1"></i>Pendiente de corrección de pago
+        </span>
+        {% elif p.pago_corregido_pendiente_revision %}
+        <span class="badge bg-info-subtle text-info px-3">
+            <i class="bi bi-bell-fill me-1"></i>Pago corregido · Por revisar
+        </span>
+        {% elif p.estado == 'pendiente' %}
+        <span class="badge bg-warning-subtle text-warning px-3">{{ p.estado_gestion_display }}</span>
+        {% elif p.estado == 'autorizado_despacho' %}
+            {% if p.transporte_asignado %}
+        <span class="badge bg-info-subtle text-info px-3">Autorizado para despacho</span>
+            {% else %}
+        <span class="badge bg-warning-subtle text-warning px-3">Pendiente de asignación</span>
+            {% endif %}
+        {% elif p.estado == 'vehiculo_asignado' %}
+            {% if p.transporte_asignado %}
+        <span class="badge bg-info-subtle text-info px-3">Autorizado para despacho</span>
+            {% else %}
+        <span class="badge bg-warning-subtle text-warning px-3">Pendiente de asignación</span>
+            {% endif %}
+        {% elif p.estado == 'en_ruta' %}
+        <span class="badge bg-primary text-white px-3"><i class="bi bi-truck me-1"></i>En Ruta</span>
+        {% elif p.estado == 'entregado' %}
+        <span class="badge bg-success-subtle text-success px-3"><i class="bi bi-check-circle me-1"></i>Entregado</span>
+        {% elif p.estado == 'cancelado' %}
+        <span class="badge bg-danger-subtle text-danger px-3">Cancelado</span>
+        {% else %}
+        <span class="badge bg-secondary-subtle text-light px-3">{{ p.get_estado_display }}</span>
+        {% endif %}
+    </td>
+    <td class="p-3 text-center" data-label="Acciones">
+        <div class="d-flex justify-content-center gap-2 flex-wrap">
+            <a href="{% url 'pedidos:ver_pedido_admin' p.codigo_pedido %}"
+                class="btn-action btn-action--view" title="Consultar detalles del pedido y envío" aria-label="Consultar detalles del pedido y envío">
+                <i class="bi bi-eye" aria-hidden="true"></i>
+            </a>
+            {% if p.estado == 'autorizado_despacho' or p.estado == 'vehiculo_asignado' %}
+            <a href="{% url 'pedidos:crear_entrega' p.codigo_pedido %}"
+                class="btn btn-sm btn-outline-warning rounded-pill px-3" title="Asignar conductor y vehículo">
+                <i class="bi bi-truck"></i>
+            </a>
+            {% endif %}
+        </div>
+    </td>
+</tr>
+{% empty %}
+<tr class="orders-list-empty">
+    <td colspan="8" class="text-center py-5 text-muted">
+        <i class="bi bi-box-seam mb-3 d-block u-inline-208090be59"></i>
+        No hay pedidos o envíos registrados para los filtros seleccionados
+    </td>
+</tr>
+{% endfor %}

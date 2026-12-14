@@ -1,0 +1,106 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Acceso - Constru-trans{% endblock %}</title>
+    <link rel="icon" href="{% static 'img/icon.png' %}?v=3" type="image/png">
+    <link rel="shortcut icon" href="{% static 'img/icon.png' %}?v=3" type="image/png">
+    
+    <!-- Bootstrap 5 & Icons -->
+    <link href="{% static 'vendor/bootstrap/bootstrap.min.css' %}" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.css' %}">
+    
+    <!-- SweetAlert2 for beautiful alerts -->
+    <script src="{% static 'vendor/sweetalert2/sweetalert2.all.min.js' %}"></script>
+    
+    <!-- Google Fonts -->
+    <!-- Tipografía local de respaldo para que el acceso funcione sin red. -->
+    
+    <!-- Animate.css -->
+    <link rel="stylesheet" href="{% static 'vendor/animate/animate.min.css' %}"/>
+    <link rel="stylesheet" href="{% static 'css/loader.css' %}">
+    
+    <link rel="stylesheet" href="{% static 'css/usuarios/auth-panel.css' %}?v=1.1">
+    
+    
+    <link rel="stylesheet" href="{% static 'css/inline-migrated.css' %}?v=1.0">
+{% block extra_head %}{% endblock %}
+{% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div id="particles-js"></div>
+
+    <!-- Botón Flotante de Soporte -->
+    <a href="https://chat.whatsapp.com/EN3S08Z50IvGENZv7lX1AK?s=cl&p=a&iam=2" target="_blank" class="support-badge animate__animated animate__fadeInRight">
+        <div class="support-icon">
+            <i class="bi bi-whatsapp"></i>
+        </div>
+        <div class="support-text">
+            <span class="support-label">Soporte Técnico</span>
+            <span class="support-value">Grupo de Ayuda</span>
+        </div>
+    </a>
+
+<div id="loader-container">
+    <img src="{% static 'img/Logo1.jpeg' %}?v=2" class="loader-img" alt="Cargando...">
+    <div class="loader">
+        <div class="progress-bar"></div>
+    </div>
+    <p>Cargando Constru-trans...</p>
+</div>
+
+    <div class="auth-master-card animate__animated animate__fadeIn">
+        <div class="auth-form-section">
+            <div class="auth-brand d-flex align-items-center justify-content-between w-100">
+                <div class="d-flex align-items-center">
+                    <img src="{% static 'img/Logo1.jpeg' %}?v=2" alt="Logo" class="brand-icon">
+                    CONSTRU<span>-TRANS</span>
+                </div>
+                <a href="{% url 'inicio:inicio' %}" class="btn-back-home d-none d-sm-block">
+                    <i class="bi bi-house-door-fill me-1"></i> Volver al Inicio
+                </a>
+                <a href="{% url 'inicio:inicio' %}" class="btn-back-home d-sm-none">
+                    <i class="bi bi-house-door-fill"></i>
+                </a>
+            </div>
+            
+            {% block content %}
+            {% endblock %}
+        </div>
+
+        <div class="auth-visual-section">
+            <div class="illustration-wrapper">
+                <div class="illustration-circle animate__animated animate__zoomIn"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}" defer></script>
+    <script src="{% static 'js/loader.js' %}" defer></script>
+    {% block extra_js %}{% endblock %}
+    
+    <!-- Particles.js -->
+    <script src="{% static 'vendor/particles/particles.min.js' %}"></script>
+    <script>
+        particlesJS("particles-js", {
+            "particles": {
+                "number": { "value": 80, "density": { "enable": true, "value_area": 800 } },
+                "color": { "value": ["#F39C12", "#0056B3", "#ffffff"] },
+                "shape": { "type": "circle" },
+                "opacity": { "value": 0.2, "random": true },
+                "size": { "value": 3, "random": true },
+                "line_linked": { "enable": true, "distance": 150, "color": "#ffffff", "opacity": 0.05, "width": 1 },
+                "move": { "enable": true, "speed": 2, "direction": "none", "random": true, "straight": false, "out_mode": "out", "bounce": false }
+            },
+            "interactivity": {
+                "detect_on": "canvas",
+                "events": { "onhover": { "enable": true, "mode": "grab" }, "onclick": { "enable": true, "mode": "push" }, "resize": true },
+                "modes": { "grab": { "distance": 140, "line_linked": { "opacity": 1 } }, "push": { "particles_nb": 4 } }
+            },
+            "retina_detect": true
+        });
+    </script>
+</body>
+</html>

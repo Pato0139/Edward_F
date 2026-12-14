@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Categorías - ConstruTrans{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/catalogo/lista.css' %}?v=1.8">
+{% endblock %}
+{% block content %}
+<div class="inventory-materials-page">
+    <div class="inventory-page d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4 gap-3 standard-page-header"
+        data-aos="fade-down">
+        <div>
+            <h2 class="fw-bold mb-0 text-white">
+                <i class="bi bi-tags-fill text-accent me-2"></i>Tipos de Material
+            </h2>
+            <div class="d-flex align-items-center gap-2 mt-1">
+                <p class="text-muted small mb-0">Gestión de categorías y catálogos de materiales</p>
+                <span class="badge rounded-pill px-3">{{ tipos|length }} categorías</span>
+            </div>
+        </div>
+
+        <a href="{% url 'catalogo:crear_tipo_material' %}"
+            class="btn btn-premium btn-premium-gold btn-main-action align-self-md-center text-uppercase"
+            aria-label="Nueva categoría" data-tooltip="Nueva categoría" title="Nueva categoría">
+            <i class="bi bi-plus-lg me-1"></i> NUEVA CATEGORÍA
+        </a>
+    </div>
+
+    <!-- Contenedor integrado: filtros + tabla en la misma tarjeta -->
+    <div class="inventory-page table-container inventory-materials-container rounded-4 overflow-hidden shadow-sm"
+        data-aos="fade-up">
+        <div class="materiales-filter-bar">
+            {% include "partials/filter_bar.html" with filter_fields=filter_fields form_data_ajax=True tbody_id="tipos-tbody" %}
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 no-datatable u-inline-3e7cad1772">
+                <thead>
+                    <tr class="u-inline-0d59a3f53c">
+                        <th class="py-3 px-4 text-center text-muted small text-uppercase fw-bold">ID</th>
+                        <th class="py-3 px-4 text-muted small text-uppercase fw-bold">Nombre de la categoría</th>
+                        <th class="py-3 px-4 text-center text-muted small text-uppercase fw-bold">Productos</th>
+                        <th scope="col" class="py-3 px-4 text-center text-muted small text-uppercase fw-bold">Estado</th>
+                        <th class="py-3 px-4 text-center text-muted small text-uppercase fw-bold">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tipos-tbody">
+                    {% include "catalogo/_tipos_body.html" %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+    <style>
+        .text-accent {
+            color: var(--color-accent) !important;
+        }
+
+        .badge-materiales-count {
+            background: var(--item-bg) !important;
+            color: var(--color-text) !important;
+            border: 1px solid var(--color-border) !important;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        .btn-table-action {
+            background: var(--item-bg) !important;
+            border: 1px solid var(--color-border) !important;
+            min-width: 38px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-table-action--edit {
+            color: var(--color-primary) !important;
+        }
+
+        .btn-table-action--edit:hover {
+            background: var(--item-bg-hover) !important;
+            border-color: var(--color-primary) !important;
+            color: var(--color-primary) !important;
+        }
+
+        .btn-table-action--delete {
+            color: var(--color-danger) !important;
+        }
+
+        .btn-table-action--delete:hover,
+        .btn-table-action--delete:focus-visible {
+            background: rgba(239, 68, 68, 0.14) !important;
+            border-color: var(--color-danger) !important;
+            color: var(--color-danger) !important;
+        }
+
+        .btn-premium:hover {
+            opacity: 0.9;
+            transform: scale(1.05);
+            transition: all 0.3s ease;
+        }
+</style>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/catalogo/catalogo-menu.js' %}?v=1.2"></script>
+{% endblock %}

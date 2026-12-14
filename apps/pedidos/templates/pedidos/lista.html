@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% load static %}
+
+{% block title %}Logística y Envíos - ConstruTrans{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/catalogo/lista.css' %}?v=1.8">
+<link rel="stylesheet" href="{% static 'css/catalogo/theme.css' %}?v=1.0">
+{% endblock %}
+
+{% block content %}
+<div class="inventory-materials-page">
+    <div class="inventory-page d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4 gap-3 standard-page-header"
+        data-aos="fade-down">
+        <div>
+            <h2 class="fw-bold mb-0 text-white">
+                <i class="bi bi-truck text-accent me-2"></i>{{ titulo_panel|default:"Control de Entregas y Envíos" }}
+            </h2>
+            <div class="d-flex align-items-center gap-2 mt-1">
+                <p class="page-subtitle small mb-0">Administración de despachos, asignación de conductores/vehículos y seguimiento de envíos</p>
+                <span class="badge rounded-pill px-3 u-inline-b2204c9e00">{{ pedidos|length }} registros</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contenedor integrado: filtros + tabla en la misma tarjeta -->
+    <div class="inventory-page table-container orders-list-table-container inventory-materials-container rounded-4 shadow-sm u-inline-ab87d0b2ff"
+        data-aos="fade-up">
+
+        <!-- Barra de filtros DENTRO del contenedor de la tabla -->
+        <div class="materiales-filter-bar">
+            <div class="card bg-surface border-0 shadow-sm p-3 mb-0 filter-bar-card standard-filter-bar">
+                <form method="get" class="standard-filter-layout" id="admin-envios-filter-form">
+                    <div class="standard-filter-label">
+                        <span class="text-muted small fw-bold"><i class="bi bi-funnel"></i> FILTROS:</span>
+                    </div>
+                    <div class="standard-filter-field" style="flex: 0 1 160px; min-width: 130px;">
+                        <input type="text" id="filter-id" name="q" value="{{ q }}"
+                            class="form-control form-control-sm bg-surface text-main filter-input"
+                            data-filter-label="N.° Pedido" data-filter-rule="digits" inputmode="numeric"
+                            placeholder="N.° pedido...">
+                    </div>
+                    <div class="standard-filter-field">
+                        <input type="text" id="filter-cliente" name="cliente" value="{{ cliente_query }}"
+                            class="form-control form-control-sm bg-surface text-main filter-input" placeholder="Cliente...">
+                    </div>
+                    <div class="standard-filter-field">
+                        <input type="text" id="filter-destino" name="destino" value="{{ destino_query }}"
+                            class="form-control form-control-sm bg-surface text-main filter-input" placeholder="Dirección...">
+                    </div>
+                    {% if mostrar_filtro_conductor %}
+                    <div class="standard-filter-field">
+                        <input type="search" id="filter-conductor" name="conductor_nombre" value="{{ conductor_query }}"
+                            class="form-control form-control-sm bg-surface text-main filter-input"
+                            data-filter-label="Conductor" aria-label="Conductor" placeholder="Escribe un nombre o apellido"
+                            maxlength="100" autocomplete="off">
+                    </div>
+                    {% endif %}
+                    <div class="standard-filter-field" style="flex: 1 1 190px; min-width: 160px;">
+                        <select id="filter-estado" name="estado" class="form-select form-select-sm bg-surface text-main filter-select">
+                            {% if es_historial %}
+                            <option value="">Estado final (Todos)</option>
+                            <option value="entregado" {% if estado_query == 'entregado' %}selected{% endif %}>Entregado</option>
+                            <option value="cancelado" {% if estado_query == 'cancelado' %}selected{% endif %}>Cancelado</option>
+                            {% elif solo_autorizados_despacho %}
+                            <option value="">Todos los estados</option>
+                            <option value="pendiente_asignacion" {% if estado_query == 'pendiente_asignacion' %}selected{% endif %}>Pendiente de asignación</option>
+                            <option value="autorizado_despacho" {% if estado_query == 'autorizado_despacho' or estado_query == 'vehiculo_asignado' %}selected{% endif %}>Autorizado para despacho</option>
+                            <option value="en_ruta" {% if estado_query == 'en_ruta' %}selected{% endif %}>En Ruta</option>
+                            <option value="entregado" {% if estado_query == 'entregado' %}selected{% endif %}>Entregado</option>
+                            {% else %}
+                            <option value="">Estado del pedido (Todos)</option>
+                            <option value="pendiente" {% if estado_query == 'pendiente' %}selected{% endif %}>Pendiente</option>
+                            <option value="pendiente_correccion_pago" {% if estado_query == 'pendiente_correccion_pago' %}selected{% endif %}>Pendiente de corrección de pago</option>
+                            <option value="autorizado_despacho" {% if estado_query == 'autorizado_despacho' or estado_query == 'vehiculo_asignado' %}selected{% endif %}>Autorizado para despacho</option>
+                            {% endif %}
+                        </select>
+                    </div>
+                    <div class="standard-filter-actions d-flex gap-2">
+                        <button class="btn btn-sm btn-outline-info" type="submit" title="Aplicar filtros">
+                            <i class="bi bi-search"></i>
+                        </button>
+                        <a href="{{ request.path }}" class="btn btn-sm btn-outline-secondary filter-clear-btn" id="clear-filters" title="Limpiar filtros" aria-label="Limpiar filtros">
+                            <i class="bi bi-x-circle fs-5"></i>
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="table-responsive orders-list-scroll">
+        <table class="table table-hover align-middle mb-0 orders-list-table no-datatable">
+            <thead>
+                <tr class="u-inline-e91738c112" style="border-bottom: 1px solid var(--color-border); background: var(--item-bg);">
+                    <th class="p-3 text-muted small fw-bold">N.° Pedido</th>
+                    <th class="p-3 text-muted small fw-bold">Cliente</th>
+                    <th class="p-3 text-muted small fw-bold">Fecha del pedido</th>
+                    <th class="p-3 text-muted small fw-bold">Dirección de entrega</th>
+                    <th class="p-3 text-muted small fw-bold">Conductor asignado</th>
+                    <th class="p-3 text-muted small fw-bold">Vehículo asignado</th>
+                    <th class="p-3 text-muted small fw-bold">Estado logístico</th>
+                    <th class="p-3 text-muted small fw-bold text-center">Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="pedidos-tbody">
+                {% include "pedidos/_lista_body.html" %}
+            </tbody>
+        </table>
+    </div>
+    {% include "partials/ajax_pagination.html" with page_obj=pedidos tbody_id="pedidos-tbody" %}
+</div>
+</div>
+{% include "partials/confirmar_accion_modal.html" %}
+
+{% endblock %}
+
+{% block extra_js %}
+{{ block.super }}
+
+<style>
+.text-main {
+    color: var(--color-text) !important;
+}
+.text-accent {
+    color: var(--color-accent, #ffd600) !important;
+}
+</style>
+{% endblock %}

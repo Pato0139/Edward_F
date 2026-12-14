@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+{% load currency_tags %}
+
+{% block extra_css %}
+<style>
+    .precio-unitario {
+        color: var(--color-accent, #ffc107);
+        font-weight: 600;
+        font-size: 1.1rem;
+    }
+    .subtotal-fila {
+        color: #10b981;
+        font-weight: 600;
+    }
+    .text-main {
+        color: var(--color-text) !important;
+    }
+    .text-accent {
+        color: var(--color-accent, #ffd600) !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="card bg-surface border-0 shadow-sm p-4 p-md-5 rounded-4 animate__animated animate__fadeIn">
+        <!-- Header -->
+        <div class="d-flex align-items-center gap-3 mb-4">
+            <div class="d-flex align-items-center justify-content-center rounded-circle" style="width:56px;height:56px;background:rgba(245,158,11,0.15);">
+                <i class="fas fa-cart-plus text-warning fs-3"></i>
+            </div>
+            <div>
+                <h2 class="text-main fw-bold mb-0">Crear Nuevo Pedido</h2>
+                <p class="text-muted mb-0 small">Agrega materiales y confirma tu solicitud en el sistema.</p>
+            </div>
+        </div>
+
+        <form method="POST" id="pedido-form">
+            {% csrf_token %}
+
+            <!-- Info del cliente y descuento -->
+            <div class="row mb-4 g-3">
+                <div class="col-md-6">
+                    <label class="form-label small fw-bold text-muted mb-2"><i class="fas fa-user me-1"></i> Cliente</label>
+                    <input type="text" class="form-control" value="{{ user.get_full_name|default:user.username }}" readonly style="background: var(--item-bg); color: var(--color-text); border: 1px solid var(--color-border);">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-bold text-muted mb-2"><i class="fas fa-tag me-1"></i> Descuento Global</label>
+                    <div class="input-group">
+                        <span class="input-group-text" style="background: var(--item-bg); color: var(--color-text); border: 1px solid var(--color-border);">$</span>
+                        <input type="number" name="descuento" id="descuento" class="form-control" value="0" min="0" step="0.01">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabla de materiales -->
+            <div class="table-responsive rounded-4 overflow-hidden mb-4 shadow-sm" style="border: 1px solid var(--color-border);">
+                <div class="p-3 d-flex justify-content-between align-items-center" style="background: var(--item-bg); border-bottom: 1px solid var(--color-border);">
+                    <span class="text-main fw-bold"><i class="fas fa-boxes me-2 text-warning"></i>Materiales del Pedido</span>
+                    <span class="text-muted small">Precio Unitario: <strong id="precio-unitario-header" class="text-accent fs-6">$0.00</strong></span>
+                </div>
+                <table class="table table-hover align-middle no-datatable mb-0" id="materiales-table">
+                    <thead>
+                        <tr class="text-muted small text-uppercase" style="background: var(--item-bg); border-bottom: 1px solid var(--color-border);">
+                            <th class="py-3 px-3">Material</th>
+                            <th width="140" class="py-3 px-3">Cantidad</th>
+                            <th class="py-3 px-3">Precio Unitario</th>
+                            <th class="py-3 px-3">Subtotal</th>
+                            <th width="60" class="py-3 px-3 text-center"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="materiales-tbody">
+                        <!-- Filas dinámicas aquí -->
+                    </tbody>
+                </table>
+            </div>
+
+            <button type="button" class="btn btn-outline-secondary rounded-pill px-4 mb-4" id="btn-agregar-fila">
+                <i class="fas fa-plus me-2"></i>Agregar Material
+            </button>
+
+            <!-- Total y botones -->
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3 pt-4 mt-2" style="border-top: 1px solid var(--color-border);">
+                <div>
+                    <h3 class="mb-0 text-main">Total: <span id="total-pedido" class="text-accent fw-bold fs-2">$0.00</span></h3>
+                </div>
+                <div class="d-flex gap-3 w-100 w-md-auto">
+                    <a href="{% url 'pedidos:lista_solicitudes' %}" class="btn btn-outline-secondary rounded-pill px-4 flex-fill flex-md-grow-0">
+                        <i class="fas fa-times me-2"></i>Cancelar
+                    </a>
+                    <button type="submit" class="btn btn-warning rounded-pill px-4 fw-bold text-dark shadow-sm flex-fill flex-md-grow-0" aria-label="Confirmar Pedido">
+                        <i class="fas fa-check me-2"></i>Confirmar Pedido
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<template id="fila-template">
+    <tr>
+        <td class="p-3">
+            <select name="materiales[]" class="form-select select-material" required>
+                <option value="">Seleccione un material...</option>
+                {% for m in materiales %}
+                <option value="{{ m.id }}" data-precio="{{ m.precio }}">{{ m.nombre }} - ${{ m.precio|intcomma }} (Stock: {{ m.stock }})</option>
+                {% endfor %}
+            </select>
+        </td>
+        <td class="p-3">
+            <div class="quantity-stepper" data-min="1">
+                <button type="button" class="quantity-stepper__btn quantity-stepper__btn--minus" aria-label="Disminuir cantidad" data-tooltip="Disminuir cantidad" title="Disminuir cantidad"><i class="bi bi-dash-lg"></i></button>
+                <input type="number" name="cantidades[]" class="quantity-stepper__input input-cantidad" value="1" min="1" required aria-label="Cantidad de material">
+                <button type="button" class="quantity-stepper__btn quantity-stepper__btn--plus" aria-label="Aumentar cantidad" data-tooltip="Aumentar cantidad" title="Aumentar cantidad"><i class="bi bi-plus-lg"></i></button>
+            </div>
+        </td>
+        <td class="p-3">
+            <span class="precio-unitario">$0.00</span>
+        </td>
+        <td class="p-3">
+            <span class="subtotal-fila">$0.00</span>
+        </td>
+        <td class="p-3 text-center">
+            <button type="button" class="btn btn-link text-danger btn-eliminar-fila p-0" aria-label="Eliminar fila" data-tooltip="Eliminar fila" title="Eliminar fila"><i class="fas fa-trash fs-5"></i></button>
+        </td>
+    </tr>
+</template>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const tbody = document.getElementById('materiales-tbody');
+        const template = document.getElementById('fila-template');
+        const btnAgregar = document.getElementById('btn-agregar-fila');
+        const totalSpan = document.getElementById('total-pedido');
+        const descuentoInput = document.getElementById('descuento');
+
+        function formatCurrency(value) {
+            return new Intl.NumberFormat('es-CO', {
+                style: 'currency',
+                currency: 'COP',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(Math.round(value || 0));
+        }
+
+        function calcularTotales() {
+            let bruto = 0;
+            const filas = tbody.querySelectorAll('tr');
+            let ultimoPrecio = 0;
+
+            filas.forEach(fila => {
+                const select = fila.querySelector('.select-material');
+                const cantidadInput = fila.querySelector('.input-cantidad');
+                const subtotalSpan = fila.querySelector('.subtotal-fila');
+                const precioSpan = fila.querySelector('.precio-unitario');
+
+                const option = select.options[select.selectedIndex];
+                const precio = option ? parseFloat(option.dataset.precio || 0) : 0;
+                const cantidad = parseFloat(cantidadInput.value || 0);
+                const subtotal = precio * cantidad;
+
+                precioSpan.textContent = formatCurrency(precio);
+                subtotalSpan.textContent = formatCurrency(subtotal);
+                bruto += subtotal;
+                ultimoPrecio = precio;
+            });
+
+            // Actualizar precio unitario en la cabecera
+            const precioHeader = document.getElementById('precio-unitario-header');
+            if (precioHeader) {
+                precioHeader.textContent = formatCurrency(ultimoPrecio);
+            }
+
+            const descuento = parseFloat(descuentoInput.value || 0);
+            const total = Math.max(bruto - descuento, 0);
+            totalSpan.textContent = formatCurrency(total);
+        }
+
+        btnAgregar.addEventListener('click', function() {
+            const clone = template.content.cloneNode(true);
+            tbody.appendChild(clone);
+            calcularTotales();
+            // Agregar event listener al nuevo select
+            const newSelect = clone.querySelector('.select-material');
+            if (newSelect) {
+                newSelect.addEventListener('change', calcularTotales);
+            }
+        });
+
+        // Event delegation para todos los selects y inputs
+        tbody.addEventListener('change', function(e) {
+            if (e.target.classList.contains('select-material') || e.target.classList.contains('input-cantidad')) {
+                calcularTotales();
+            }
+        });
+
+        tbody.addEventListener('input', function(e) {
+            if (e.target.classList.contains('input-cantidad') || e.target.classList.contains('select-material')) {
+                calcularTotales();
+            }
+        });
+
+        tbody.addEventListener('input', function(e) {
+            if (e.target.classList.contains('input-cantidad')) {
+                calcularTotales();
+            }
+        });
+
+        tbody.addEventListener('click', function(e) {
+            if (e.target.closest('.btn-eliminar-fila')) {
+                e.target.closest('tr').remove();
+                calcularTotales();
+            }
+        });
+
+        descuentoInput.addEventListener('input', calcularTotales);
+
+        btnAgregar.click();
+    });
+</script>
+{% endblock %}
