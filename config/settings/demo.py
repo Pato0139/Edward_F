@@ -18,6 +18,7 @@ from .prod import BASE_DIR, LOCAL_DATABASE, remote_database  # noqa: E402
 if remote_database:
     if (remote_database.get("HOST") or "").endswith(".neon.tech"):
         remote_database.setdefault("OPTIONS", {}).setdefault("sslmode", "require")
+    NEON_PRIMARY = True
     DATABASES = {"default": remote_database}
     SESSION_SAVE_EVERY_REQUEST = True
 else:
